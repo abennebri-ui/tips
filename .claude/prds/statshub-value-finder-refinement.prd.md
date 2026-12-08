@@ -24,7 +24,7 @@ We'll know we're right when **matchday scans produce 15 or more qualifying bets 
 ## Success Metrics
 | Metric | Target | How measured |
 |---|---|---|
-| Qualifying bets per week | 15 or more, over four consecutive matchweeks | Count stated at the end of each scan. TBD — needs validation via the owner's agreement to a per-scan count, since ongoing logging is out of scope |
+| Qualifying bets per week | 15 or more, over four consecutive matchweeks | Count stated at the end of each scan and tallied for four weeks (agreed by the owner; no other logging) |
 | Calibration of fair probabilities | Predicted and observed frequencies agree within TBD points per bin, for each stat | One-off walk-forward backtest against historical match outcomes. Tolerance TBD — needs validation via the first backtest run |
 | Improvement over current constants | Lower forecast error than the v4 constants on every stat priced | Same backtest, old constants against new |
 | Scan cost | More players priced per scan than v4 at the same call budget | Count of players fully priced per scan. Baseline TBD — needs validation via one v4 scan |
@@ -56,7 +56,7 @@ We'll know we're right when **matchday scans produce 15 or more qualifying bets 
 
 | # | Milestone | Outcome | Status | Plan |
 |---|---|---|---|---|
-| 1 | One gate | A bet passes on a single stated edge requirement; scans stop returning empty because of stacked rules | pending | — |
+| 1 | One gate | A bet passes on a single stated edge requirement, with the setting chosen by the milestone 3 backtest; scans stop returning empty because of stacked rules | pending | — |
 | 2 | Corrected fair prices | Fair odds for each stat use measured constants, match odds and realistic minutes, and differ by bookmaker where settlement rules differ | pending | — |
 | 3 | Prices checked against outcomes | The owner can see, per stat and league tier, whether the fair probabilities are calibrated, and which to trust | pending | — |
 | 4 | Wider, better-aimed search | Each scan prices several times as many players and lines, starting from situations where prices are likely wrong, at the time of day prices are most actionable | pending | — |
@@ -65,9 +65,9 @@ We'll know we're right when **matchday scans produce 15 or more qualifying bets 
 | 7 | Open market facts settled | The owner knows whether Sky Bet and Paddy Power are one price, what each book's settlement rules are, and whether a paid feed of the three books' prop prices exists | pending | — |
 
 ## Open Questions
-- [ ] Gate setting: the research gives two equivalent options (keep the 40% market weight with a 3% threshold, or 20% with 5%). Both land near a raw 8-10% model edge. Which does the owner prefer, or should the backtest decide?
-- [ ] Is a one-off backtest against historical match outcomes acceptable to the owner? It is not logging and uses no closing prices, but it is a form of proof, which the owner asked to skip.
-- [ ] Will the owner accept a per-scan count of qualifying bets for four weeks, so the 15-a-week target can be judged at all?
+- [x] Gate setting: the research gives two equivalent options (keep the 40% market weight with a 3% threshold, or 20% with 5%), both near a raw 8-10% model edge. Decided 8 December 2026: the backtest decides between them.
+- [x] One-off backtest against historical match outcomes: accepted by the owner, 8 December 2026.
+- [x] Per-scan count of qualifying bets for four weeks: accepted by the owner, 8 December 2026.
 - [ ] Are Sky Bet and Paddy Power one price source? If so the owner has two independent prices, not three, and the 15-a-week target is harder [U].
 - [ ] Bet365 and Paddy Power settlement and substitute rules are unverified; their help sites could not be read. Can the owner read them in a browser, or paste them in?
 - [ ] Is the UK Odds API seven-day trial worth running? It claims the three books' player props at £149 a month; the claim is the vendor's own and untested.
