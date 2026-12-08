@@ -1,7 +1,7 @@
 match,team,stat,line,player,bet365,sky_bet,paddy_power,other,other_book
 chelsea-v-liverpool.0ve1isv,Chelsea,shots,1.5,Danny Welbeck,1.4,1.29,1.22,1.53,BetVictor
 chelsea-v-liverpool.0ve1isv,Chelsea,shots,1.5,Pedro Neto,1.53,,1.44,1.8,BetVictor
-chelsea-v-liverpool.0ve1isv,Chelsea,shots,2.5,Morgan Rogers,1.91,2,1.91,2.2,Betway
+chelsea-v-liverpool.0ve1isv,Chelsea,shots,2.5,Morgan Rogers,1.91,2.0,1.91,2.2,Betway
 chelsea-v-liverpool.0ve1isv,Chelsea,shots,2.5,Cole Palmer,1.67,,1.4,1.93,Betano
 chelsea-v-liverpool.0ve1isv,Chelsea,shots,0.5,Moisés Caicedo,1.67,,1.67,1.85,LeoVegas ES
 chelsea-v-liverpool.0ve1isv,Chelsea,shots,0.5,Levi Colwill,1.83,,2.2,2.3,Coral
@@ -12,23 +12,23 @@ chelsea-v-liverpool.0ve1isv,Chelsea,shots,0.5,Josh Acheampong,1.91,,2.1,2.2,888s
 chelsea-v-liverpool.0ve1isv,Chelsea,shots,1.5,Geovany Quenda,,1.83,,2.25,Unibet
 chelsea-v-liverpool.0ve1isv,Chelsea,shots,2.5,Estêvão,,1.57,,1.91,888sport ES
 chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Danny Welbeck,1.5,,1.44,1.67,Betano
-chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Jordan Henderson,3.5,3,,4.5,LeoVegas ES
+chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Jordan Henderson,3.5,3.0,,4.5,LeoVegas ES
 chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Pedro Neto,1.83,1.8,1.83,1.83,Paddy Power
-chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Maxence Lacroix,5,,,5,Bet365
-chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Wesley Fofana,5,,,7,Betfair Sportsbook
+chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Maxence Lacroix,5.0,,,5.0,Bet365
+chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Wesley Fofana,5.0,,,7.0,Betfair Sportsbook
 chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Morgan Rogers,1.53,1.67,1.67,1.8,BetVictor
 chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Cole Palmer,1.4,,1.36,1.67,Betano
-chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Moisés Caicedo,4,,3.6,4.5,Coral
-chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Levi Colwill,4.33,,6,6,Paddy Power
-chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Malo Gusto,4,,,4.5,Betano
-chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Pep Chavarría,3.75,,6,6.5,Ladbrokes
+chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Moisés Caicedo,4.0,,3.6,4.5,Coral
+chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Levi Colwill,4.33,,6.0,6.0,Paddy Power
+chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Malo Gusto,4.0,,,4.5,Betano
+chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Pep Chavarría,3.75,,6.0,6.5,Ladbrokes
 chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Emmanuel Emegha,1.33,,,1.41,LeoVegas ES
 chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Roméo Lavia,3.5,,4.5,4.8,LeoVegas ES
 chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Valentín Barco,2.5,,,2.95,Betano
 chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Jamie Gittens,2.38,1.8,,2.38,Bet365
 chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Marco Palestra,3.25,,4.2,4.33,Ladbrokes
-chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Josh Acheampong,5,,5,5.5,Coral
-chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Geovany Quenda,2.38,2,,2.38,Bet365
+chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Josh Acheampong,5.0,,5.0,5.5,Coral
+chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Geovany Quenda,2.38,2.0,,2.38,Bet365
 chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Estêvão,1.57,,,1.68,LeoVegas ES
 chelsea-v-liverpool.0ve1isv,Chelsea,sot,0.5,Mahdi Nicoll-Jazuli,2.75,,,2.75,Bet365
 chelsea-v-liverpool.0ve1isv,Chelsea,fouls,0.5,Danny Welbeck,1.44,,1.57,1.62,Winamax
@@ -43,7 +43,7 @@ chelsea-v-liverpool.0ve1isv,Chelsea,fouls,0.5,Levi Colwill,1.62,,1.33,1.62,Bet36
 chelsea-v-liverpool.0ve1isv,Chelsea,fouls,0.5,Malo Gusto,1.36,,,1.65,Betano
 chelsea-v-liverpool.0ve1isv,Chelsea,fouls,0.5,Pep Chavarría,1.36,,1.33,1.52,Winamax
 chelsea-v-liverpool.0ve1isv,Chelsea,fouls,0.5,Emmanuel Emegha,1.33,,,1.45,Winamax
-chelsea-v-liverpool.0ve1isv,Chelsea,fouls,1.5,Roméo Lavia,2,2,2,2.5,Codere
+chelsea-v-liverpool.0ve1isv,Chelsea,fouls,1.5,Roméo Lavia,2.0,2.0,2.0,2.5,Codere
 chelsea-v-liverpool.0ve1isv,Chelsea,fouls,0.5,Valentín Barco,1.62,,,1.62,Bet365
 chelsea-v-liverpool.0ve1isv,Chelsea,fouls,0.5,Jamie Gittens,1.5,,,1.62,Betano
 chelsea-v-liverpool.0ve1isv,Chelsea,fouls,0.5,Marco Palestra,1.62,,1.44,1.62,Bet365
@@ -63,32 +63,32 @@ chelsea-v-liverpool.0ve1isv,Liverpool,shots,1.5,Florian Wirtz,1.36,1.33,1.29,1.5
 chelsea-v-liverpool.0ve1isv,Liverpool,shots,0.5,Miloš Kerkez,2.5,1.8,1.91,2.5,Bet365
 chelsea-v-liverpool.0ve1isv,Liverpool,shots,0.5,James McConnell,,1.4,,1.83,888sport ES
 chelsea-v-liverpool.0ve1isv,Liverpool,shots,2.5,Víctor Muñoz,1.83,,1.67,2.4,LeoVegas ES
-chelsea-v-liverpool.0ve1isv,Liverpool,shots,0.5,Jeremy Jacquet,2.1,,2.1,2.45,BetVictor
+chelsea-v-liverpool.0ve1isv,Liverpool,shots,0.5,Jeremy Jacquet,2.1,1.91,2.1,2.45,BetVictor
 chelsea-v-liverpool.0ve1isv,Liverpool,shots,1.5,Rio Ngumoha,,1.36,,1.6,Paf ES
-chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,Wataru Endo,5,3.25,,5,Bet365
+chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,Wataru Endo,5.0,3.25,,5.0,Bet365
 chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,Virgil van Dijk,2.63,,2.7,3.9,Ladbrokes
-chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,Joe Gomez,5,,,6,Winamax
-chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,Kostas Tsimikas,5,3.75,,5,Bet365
+chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,Joe Gomez,5.0,,,6.0,Winamax
+chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,Kostas Tsimikas,5.0,3.75,,5.0,Bet365
 chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,Alexander Isak,1.4,,1.22,1.4,Bet365
 chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,Federico Chiesa,1.5,,,1.72,Betano
 chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,Cody Gakpo,,1.44,,1.45,Codere
 chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,Dominik Szoboszlai,1.5,,1.67,1.95,Ladbrokes
-chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,Alexis Mac Allister,2.63,2,2,2.63,Bet365
-chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,Ronald Araújo,3,,4,4.4,LeoVegas ES
+chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,Alexis Mac Allister,2.63,2.0,2.0,2.63,Bet365
+chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,Ronald Araújo,3.0,,4.0,4.4,LeoVegas ES
 chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,Bradley Barcola,1.44,,1.5,1.78,Betano
 chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,Florian Wirtz,1.53,1.53,1.57,1.73,BetVictor
-chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,Miloš Kerkez,7,,5,7,Bet365
-chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,Luke Chambers,4,,,4.15,Betano
+chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,Miloš Kerkez,7.0,,5.0,7.0,Bet365
+chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,Luke Chambers,4.0,,,4.15,Betano
 chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,James McConnell,3.75,3.25,,3.75,Bet365
 chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,Víctor Muñoz,1.5,,1.5,1.68,LeoVegas ES
 chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,Lewis Koumas,1.44,1.4,,1.62,Betano
-chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,Jeremy Jacquet,7,,5,7,Bet365
-chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,Trey Nyoni,2.75,,,3,Winamax
+chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,Jeremy Jacquet,7.0,,5.0,7.0,Bet365
+chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,Trey Nyoni,2.75,,,3.0,Winamax
 chelsea-v-liverpool.0ve1isv,Liverpool,sot,0.5,Rio Ngumoha,1.57,1.62,,1.82,Winamax
 chelsea-v-liverpool.0ve1isv,Liverpool,fouls,2.5,Wataru Endo,1.83,,,2.05,Betway
 chelsea-v-liverpool.0ve1isv,Liverpool,fouls,0.5,Virgil van Dijk,1.67,,1.67,1.76,Winamax
 chelsea-v-liverpool.0ve1isv,Liverpool,fouls,0.5,Joe Gomez,1.2,,,1.56,Winamax
-chelsea-v-liverpool.0ve1isv,Liverpool,fouls,1.5,Kostas Tsimikas,2,,,2.25,Betfred
+chelsea-v-liverpool.0ve1isv,Liverpool,fouls,1.5,Kostas Tsimikas,2.0,,,2.25,Betfred
 chelsea-v-liverpool.0ve1isv,Liverpool,fouls,0.5,Alexander Isak,1.29,1.57,1.57,1.72,Winamax
 chelsea-v-liverpool.0ve1isv,Liverpool,fouls,0.5,Federico Chiesa,1.2,,,1.39,Betano
 chelsea-v-liverpool.0ve1isv,Liverpool,fouls,1.5,Dominik Szoboszlai,2.1,,1.83,2.35,Winamax
@@ -96,7 +96,7 @@ chelsea-v-liverpool.0ve1isv,Liverpool,fouls,1.5,Alexis Mac Allister,1.83,,1.67,2
 chelsea-v-liverpool.0ve1isv,Liverpool,fouls,0.5,Ronald Araújo,1.3,,1.22,1.5,Betano
 chelsea-v-liverpool.0ve1isv,Liverpool,fouls,1.5,Bradley Barcola,1.8,1.83,1.83,2.45,Winamax
 chelsea-v-liverpool.0ve1isv,Liverpool,fouls,1.5,Florian Wirtz,1.91,2.1,2.1,2.45,Winamax
-chelsea-v-liverpool.0ve1isv,Liverpool,fouls,1.5,Miloš Kerkez,2.1,2,2,2.45,Winamax
+chelsea-v-liverpool.0ve1isv,Liverpool,fouls,1.5,Miloš Kerkez,2.1,2.0,2.0,2.45,Winamax
 chelsea-v-liverpool.0ve1isv,Liverpool,fouls,0.5,Luke Chambers,1.67,,,1.67,Bet365
 chelsea-v-liverpool.0ve1isv,Liverpool,fouls,1.5,James McConnell,2.1,,,2.1,Bet365
 chelsea-v-liverpool.0ve1isv,Liverpool,fouls,1.5,Víctor Muñoz,2.38,2.1,2.1,2.5,Winamax
@@ -107,18 +107,18 @@ chelsea-v-liverpool.0ve1isv,Liverpool,fouls,0.5,Rio Ngumoha,1.4,,,1.42,Winamax
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,shots,2.5,Ross Barkley,2.2,,,2.3,888sport ES
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,shots,0.5,Victor Lindelöf,3.4,,2.25,3.75,BetVictor
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,shots,1.5,Leon Goretzka,1.5,,,1.95,LeoVegas ES
-aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,shots,1.5,John McGinn,1.83,,1.33,2,BetVictor
+aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,shots,1.5,John McGinn,1.83,,1.33,2.0,BetVictor
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,shots,0.5,Tyrone Mings,1.91,1.25,,2.05,BetVictor
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,shots,2.5,Tammy Abraham,1.33,,,1.67,888sport ES
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,shots,2.5,Emiliano Buendía,1.57,1.44,1.36,1.7,BetVictor
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,shots,0.5,Boubacar Kamara,1.83,1.5,,2.25,BetVictor
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,shots,0.5,Matty Cash,1.62,,1.25,1.67,BetVictor
-aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,shots,0.5,Aaron Wan-Bissaka,3.4,2.1,,4,Winamax
-aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,shots,0.5,Pau Torres,1.8,,2,2,Paddy Power
+aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,shots,0.5,Aaron Wan-Bissaka,3.4,2.1,,4.0,Winamax
+aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,shots,0.5,Pau Torres,1.8,,2.0,2.0,Paddy Power
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,shots,0.5,Ian Maatsen,1.25,1.17,1.2,1.53,888sport ES
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,shots,0.5,Taylor Harwood-Bellis,1.5,,1.33,1.65,888sport ES
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,shots,0.5,João Gomes,1.44,1.2,1.25,1.67,888sport ES
-aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,shots,3.5,Nicolas Jackson,1.57,,1.57,2,Coral
+aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,shots,3.5,Nicolas Jackson,1.57,,1.57,2.0,Coral
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,shots,0.5,Lamare Bogarde,1.4,,,2.1,888sport ES
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,shots,2.5,Alejandro Garnacho,1.53,1.36,,1.91,888sport ES
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,shots,1.5,George Hemmings,1.73,,,1.93,BetVictor
@@ -128,19 +128,19 @@ aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,shots,1.5,Alysson,1.53,,,1.6,Be
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,shots,0.5,Modou Kéba Cissé,1.2,,,1.75,Betano
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,shots,2.5,Brian Madjo,1.73,1.22,,1.8,888sport ES
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,0.5,Ross Barkley,1.57,1.57,,1.68,Winamax
-aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,0.5,Victor Lindelöf,4,,5,6,Winamax
+aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,0.5,Victor Lindelöf,4.0,,5.0,6.0,Winamax
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,0.5,Leon Goretzka,1.73,,,2.5,Betano
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,0.5,John McGinn,1.91,,1.62,2.5,Betano
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,0.5,Tyrone Mings,5.5,3.5,,5.5,Bet365
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,1.5,Tammy Abraham,2.63,,,2.63,Bet365
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,0.5,Emiliano Buendía,1.62,1.44,1.44,1.62,Bet365
-aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,0.5,Boubacar Kamara,4,,,4,Bet365
+aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,0.5,Boubacar Kamara,4.0,,,4.0,Bet365
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,0.5,Matty Cash,3.75,2.5,2.5,3.75,Bet365
-aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,0.5,Aaron Wan-Bissaka,5.5,,,8,Winamax
+aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,0.5,Aaron Wan-Bissaka,5.5,,,8.0,Winamax
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,0.5,Pau Torres,5.5,,4.5,5.5,Bet365
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,0.5,Ian Maatsen,2.75,,2.88,3.5,Coral
-aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,0.5,Taylor Harwood-Bellis,4,,2.88,4,Bet365
-aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,0.5,João Gomes,4,2.38,2.6,4,Bet365
+aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,0.5,Taylor Harwood-Bellis,4.0,,2.88,4.0,Bet365
+aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,0.5,João Gomes,4.0,2.38,2.6,4.0,Bet365
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,1.5,Nicolas Jackson,1.83,1.91,1.83,2.15,Coral
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,0.5,Lamare Bogarde,2.5,3.75,,3.75,Sky Bet
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,0.5,Alejandro Garnacho,1.36,1.36,,1.4,BetVictor
@@ -148,19 +148,19 @@ aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,0.5,George Hemmings,2.1,,,2
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,0.5,Johan Manzambi,1.25,1.3,1.29,1.38,Betano
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,0.5,Ibrahim Mbaye,1.44,1.44,,1.52,Betano
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,0.5,Alysson,1.67,1.4,,1.72,LeoVegas ES
-aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,0.5,Modou Kéba Cissé,2.1,,,4,Betano
+aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,0.5,Modou Kéba Cissé,2.1,,,4.0,Betano
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,sot,0.5,Brian Madjo,1.36,1.2,,1.36,Bet365
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,fouls,0.5,Ross Barkley,1.4,,,1.4,Bet365
-aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,fouls,0.5,Victor Lindelöf,2.38,2,2,2.38,Bet365
+aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,fouls,0.5,Victor Lindelöf,2.38,2.0,2.0,2.38,Bet365
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,fouls,0.5,Leon Goretzka,1.36,,,1.39,Winamax
-aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,fouls,1.5,John McGinn,2,2.1,2.1,2.5,Winamax
+aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,fouls,1.5,John McGinn,2.0,2.1,2.1,2.5,Winamax
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,fouls,0.5,Tyrone Mings,1.91,,,1.91,Bet365
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,fouls,0.5,Tammy Abraham,1.25,1.29,,1.37,Codere
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,fouls,1.5,Emiliano Buendía,2.38,1.67,1.67,2.38,Bet365
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,fouls,1.5,Boubacar Kamara,1.73,,,2.25,LeoVegas ES
-aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,fouls,1.5,Matty Cash,2,2.2,2.3,2.35,Winamax
+aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,fouls,1.5,Matty Cash,2.0,2.2,2.3,2.35,Winamax
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,fouls,0.5,Aaron Wan-Bissaka,1.53,,,1.68,Winamax
-aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,fouls,0.5,Pau Torres,2.5,2,2,2.5,Bet365
+aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,fouls,0.5,Pau Torres,2.5,2.0,2.0,2.5,Bet365
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,fouls,0.5,Ian Maatsen,1.57,,1.44,1.6,Betano
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,fouls,0.5,Taylor Harwood-Bellis,1.36,1.25,1.25,1.53,Betfred
 aston-villa-v-crystal-palace.1xqwpf4,Aston Villa,fouls,1.5,João Gomes,1.53,1.67,1.67,1.76,Winamax
@@ -184,52 +184,52 @@ aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,shots,0.5,Óscar Mingueza,1.
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,shots,2.5,Jørgen Strand Larsen,2.25,,,2.3,Ladbrokes
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,shots,0.5,Cheick Doucouré,1.8,,,1.8,Bet365
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,shots,1.5,Evann Guessand,,1.5,,2.1,Bwin
-aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,shots,0.5,Chris Richards,2,,2.2,2.7,Coral
+aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,shots,0.5,Chris Richards,2.0,,2.2,2.7,Coral
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,shots,1.5,Dwight McNeil,1.8,,,2.25,LeoVegas ES
-aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,shots,0.5,Quinten Timber,1.44,,,1.6,Paf ES
+aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,shots,0.5,Quinten Timber,1.44,1.5,,1.6,Paf ES
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,shots,1.5,Yéremy Pino,1.73,1.62,1.53,1.85,Coral
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,shots,0.5,Tyrick Mitchell,1.57,,,2.2,888sport ES
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,shots,1.5,Darío Osorio,1.67,1.4,1.36,1.85,LeoVegas ES
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,shots,0.5,Adam Wharton,1.5,1.5,1.62,1.73,888sport ES
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,shots,0.5,Anan Khalaili,1.33,1.36,,1.57,888sport ES
-aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,shots,0.5,Jaydee Canvot,2.63,,2.2,3,888sport ES
+aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,shots,0.5,Jaydee Canvot,2.63,,2.2,3.0,888sport ES
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,shots,0.5,Zavier Gozo,1.67,1.08,,1.67,Bet365
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,shots,0.5,Honest Ahanor,2.5,,,2.5,Bet365
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,shots,0.5,Sebastian Williams,1.44,,,1.44,Bet365
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,shots,0.5,Nathanael James Kalembo,1.67,,,1.67,Bet365
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Will Hughes,3.75,,,4.5,Betfair Sportsbook
-aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Jefferson Lerma,3.25,3,,4.4,LeoVegas ES
+aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Jefferson Lerma,3.25,3.0,,4.4,LeoVegas ES
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Daichi Kamada,3.75,2.38,2.4,3.75,Bet365
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Ben Chilwell,3.5,,3.75,4.2,LeoVegas ES
-aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Axel Disasi,6.5,,5,7.5,Coral
-aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Jean-Philippe Mateta,1.4,,1.4,1.5,BetVictor
+aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Axel Disasi,6.5,,5.0,7.5,Coral
+aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Jean-Philippe Mateta,1.4,1.36,1.4,1.5,BetVictor
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Eddie Nketiah,1.44,1.67,,1.67,Sky Bet
-aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Óscar Mingueza,4.5,,4,5.2,Betano
-aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Jørgen Strand Larsen,1.67,,,1.67,Bet365
-aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Cheick Doucouré,4.33,4,,4.33,Bet365
+aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Óscar Mingueza,4.5,3.75,4.0,5.2,Betano
+aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Jørgen Strand Larsen,1.67,1.5,,1.67,Bet365
+aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Cheick Doucouré,4.33,4.0,,4.33,Bet365
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Evann Guessand,,1.83,,2.05,BetMGM UK
-aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Chris Richards,5,,6,7,Coral
-aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Dwight McNeil,3,2.38,,3,Bet365
-aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Quinten Timber,2.75,,,4,Betfair Sportsbook
-aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Yéremy Pino,2,,2.1,2.2,Betfair Sportsbook
-aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Tyrick Mitchell,3.4,,,5,LeoVegas ES
+aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Chris Richards,5.0,,6.0,7.0,Coral
+aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Dwight McNeil,3.0,2.38,,3.0,Bet365
+aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Quinten Timber,2.75,,,4.0,Betfair Sportsbook
+aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Yéremy Pino,2.0,,2.1,2.2,Betfair Sportsbook
+aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Tyrick Mitchell,3.4,,,5.0,LeoVegas ES
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Darío Osorio,2.1,1.91,1.91,2.12,LeoVegas ES
-aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Adam Wharton,3.4,,4,4.5,LeoVegas ES
-aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Anan Khalaili,2.63,,,4,Betfair Sportsbook
-aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Jaydee Canvot,6.5,,6,8.5,Coral
+aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Adam Wharton,3.4,,4.0,4.5,LeoVegas ES
+aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Anan Khalaili,2.63,,,4.0,Betfair Sportsbook
+aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Jaydee Canvot,6.5,,6.0,8.5,Coral
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Zavier Gozo,3.75,1.91,,3.75,Bet365
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Honest Ahanor,6.5,3.75,,6.5,Bet365
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Sebastian Williams,3.25,,,3.25,Bet365
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,sot,0.5,Nathanael James Kalembo,3.5,,,3.5,Bet365
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,fouls,1.5,Will Hughes,1.83,,,2.35,Winamax
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,fouls,1.5,Jefferson Lerma,1.91,,,2.35,Winamax
-aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,fouls,0.5,Daichi Kamada,1.29,,1.3,1.45,Winamax
+aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,fouls,0.5,Daichi Kamada,1.29,1.3,1.3,1.45,Winamax
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,fouls,1.5,Ben Chilwell,2.38,,1.8,2.6,Winamax
-aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,fouls,1.5,Axel Disasi,1.8,,2.4,2.4,Paddy Power
+aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,fouls,1.5,Axel Disasi,1.8,2.38,2.4,2.4,Paddy Power
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,fouls,0.5,Jean-Philippe Mateta,1.4,,1.25,1.5,BetVictor
-aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,fouls,1.5,Eddie Nketiah,1.8,,,2.15,LeoVegas ES
+aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,fouls,1.5,Eddie Nketiah,1.8,1.62,,2.15,LeoVegas ES
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,fouls,0.5,Óscar Mingueza,1.18,,1.36,1.37,Winamax
-aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,fouls,1.5,Jørgen Strand Larsen,1.57,,,1.94,Winamax
+aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,fouls,1.5,Jørgen Strand Larsen,1.57,1.62,,1.94,Winamax
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,fouls,1.5,Cheick Doucouré,1.91,2.25,,2.25,Sky Bet
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,fouls,0.5,Chris Richards,1.83,,1.57,1.83,Bet365
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,fouls,0.5,Dwight McNeil,1.5,,,1.5,Bet365
@@ -241,6 +241,6 @@ aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,fouls,1.5,Adam Wharton,2.2,,
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,fouls,1.5,Anan Khalaili,2.1,,,2.5,Winamax
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,fouls,0.5,Jaydee Canvot,1.5,,1.22,1.5,Bet365
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,fouls,0.5,Zavier Gozo,1.25,,,1.42,Betano
-aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,fouls,1.5,Honest Ahanor,2,,,2,Bet365
+aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,fouls,1.5,Honest Ahanor,2.0,,,2.0,Bet365
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,fouls,1.5,Sebastian Williams,1.83,,,1.83,Bet365
 aston-villa-v-crystal-palace.1xqwpf4,Crystal Palace,fouls,0.5,Nathanael James Kalembo,1.4,,,1.4,Bet365
