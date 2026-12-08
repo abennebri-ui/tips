@@ -114,10 +114,10 @@ python -m fairprice.cli < match.json
 
 | Player prop (Premier League only) | Starter, own count | Starter, replacement's count added | Substitute |
 | --- | --- | --- | --- |
-| Fouls | trust | caution | trust |
+| Fouls | trust | trust | trust |
 | Fouls won | trust | caution | trust |
 | Shots | caution: fair chances over 90% ran 4 points high | trust | caution |
-| Shots on target | caution: fair chances of 60 to 70% ran 5 points high | trust | caution |
+| Shots on target | caution: fair chances of 60 to 70% ran 5 points high | caution | caution |
 | Tackles | caution: runs 1 point high; one season tested | caution | trust |
 | Cards | caution: runs 2 points low (+) | do not trust | trust |
 
@@ -126,9 +126,9 @@ python -m fairprice.cli < match.json
 | Team prop | Top five leagues | Other top divisions | Championship | League One, Two, National | Other second tiers | Scottish lower |
 | --- | --- | --- | --- | --- | --- | --- |
 | Shots | trust | trust | do not trust (+2.4) | do not trust (+2.8) | do not trust (+1.3) | do not trust |
-| Shots on target | trust | caution | do not trust (+3.0) | do not trust (+2.7) | do not trust (+2.2) | do not trust |
-| Corners | trust | trust | caution | caution | do not trust | trust |
-| Fouls | caution | do not trust (+3.2) | trust | trust | caution | do not trust (+3.5) |
+| Shots on target | trust | do not trust (-0.7) | do not trust (+3.0) | do not trust (+2.8) | do not trust (+2.2) | do not trust |
+| Corners | trust | trust | caution | trust | do not trust | trust |
+| Fouls | caution | do not trust (+3.2) | caution | trust | caution | do not trust (+3.5) |
 | Yellow cards | caution | trust | trust | caution | do not trust | trust |
 
 ### 9. Market fair price and blend

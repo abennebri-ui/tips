@@ -41,11 +41,11 @@ Both test seasons pooled [M].
 
 | Stat | Starter, own count | Starter, replacement's count added | Substitute who came on |
 | --- | --- | --- | --- |
-| Fouls | trust (+0.5) | caution (0.0) | trust (-1.0) |
+| Fouls | trust (+0.5) | trust (0.0) | trust (-1.0) |
 | Fouls won | trust (+0.5) | caution (0.0) | trust (-0.3) |
-| Shots | caution (+0.3) | trust (+0.2) | caution (-0.1) |
-| Shots on target | caution (-0.1) | trust (-0.2) | caution (-0.3) |
-| Tackles | caution (-1.1) | caution (-1.7) | trust (-0.9) |
+| Shots | caution (+0.3) | trust (+0.3) | caution (-0.1) |
+| Shots on target | caution (-0.1) | caution (-0.2) | caution (-0.3) |
+| Tackles | caution (-1.1) | caution (-1.5) | trust (-0.9) |
 | Cards | caution (+1.8) | do not trust (+2.1) | trust (+1.0) |
 
 What sits behind the cautions:
@@ -53,7 +53,7 @@ What sits behind the cautions:
 - **Shots and shots on target:** the middle of the range is accurate. The miss is at the short end: where the fair chance was over 90% for shots, the bet landed 88.6% of the time against 92.5% predicted (437 lines); for shots on target the 60 to 70% bin landed 59% against 64% (466 lines) [M]. Short-priced overs are slightly over-rated.
 - **Tackles:** over-predicted by about a point across the range, and the test covers one season only because the 2026/27 source has no tackle counts [M].
 - **Cards:** under-predicted by about two points across the range. A card bet at a fair chance of 20 to 30% landed 26.5% of the time against 21.7% predicted [M].
-- **Replacement's count:** who replaced whom is reconstructed from entry and exit minutes, which are unreliable in the 2025/26 source, so those columns are an approximation [I].
+- **Replacement's count:** who replaced whom is reconstructed. Where the source's entry and exit minutes are usable they are used; in 2025/26 most read zero, so there the pairing is worked out from minutes played (a starter and his replacement add up to a full match). About 97% of starters who went off are paired with someone; the column is still an approximation [M, I].
 
 ### This season is running hot, and no model saw it coming
 
@@ -89,19 +89,20 @@ Verdict by tier (gap in brackets) [M]:
 
 | Tier | Matches | Shots | Shots on target | Corners | Fouls | Yellow cards |
 | --- | ---: | --- | --- | --- | --- | --- |
-| Top five leagues | 1,790 | trust (+0.9) | trust (+0.6) | trust (+0.2) | caution (+1.2) | caution (+0.2) |
-| Other top divisions | 1,777 | trust (+0.5) | caution (-0.8) | trust (+0.8) | do not trust (+3.2) | trust (-0.8) |
-| Championship | 576 | do not trust (+2.4) | do not trust (+3.0) | caution (+0.4) | trust (-0.4) | trust (-0.4) |
-| English League One, Two, National | 1,115 | do not trust (+2.8) | do not trust (+2.7) | caution (+1.8) | trust (+0.6) | caution (-0.8) |
+| Top five leagues | 1,790 | trust (+0.9) | trust (+0.6) | trust (+0.2) | caution (+1.2) | caution (+0.3) |
+| Other top divisions | 1,777 | trust (+0.5) | do not trust (-0.7) | trust (+0.8) | do not trust (+3.2) | trust (-0.8) |
+| Championship | 576 | do not trust (+2.4) | do not trust (+3.0) | caution (+0.4) | caution (-0.4) | trust (-0.4) |
+| English League One, Two, National | 1,115 | do not trust (+2.8) | do not trust (+2.8) | trust (+1.8) | trust (+0.6) | caution (-0.8) |
 | Other second tiers | 1,449 | do not trust (+1.3) | do not trust (+2.2) | do not trust (+0.9) | caution (+0.2) | do not trust (-0.8) |
 | Scottish lower divisions | 561 | do not trust (+0.3) | do not trust (0.0) | trust (-0.1) | do not trust (+3.5) | trust (-1.3) |
 
 Reading it:
 
 - **Top five leagues:** shots, shots on target and corners pass. Fouls and yellow cards are close but have one bin each outside tolerance.
-- **English lower divisions:** shots and shots on target overs land 2.4 to 3.0 points more often than priced. Most of that comes from the match-odds adjustment, which was measured on six higher leagues: without it the shots on target gap in the Championship falls from +3.0 to +1.2, and in League One and below from +2.7 to +0.5 [M]. The adjustment still improves the ranking there, so the remedy is to re-measure its level for lower tiers, not to drop it [I].
+- **English lower divisions:** shots and shots on target overs land 2.4 to 3.0 points more often than priced. Most of that comes from the match-odds adjustment, which was measured on six higher leagues: without it the shots on target gap in the Championship falls from +3.0 to +1.2, and in League One and below from +2.8 to +0.4 [M]. The adjustment still improves the ranking there, so the remedy is to re-measure its level for lower tiers, not to drop it [I].
 - **Every "do not trust" failure is more than two standard errors**, so none can be put down to a small sample, though several rest on a single bin: the Scottish and "other second tiers" verdicts for shots and corners are overall gaps under one point with one bin of about 1,500 lines out by 3 to 4 points [M].
 - **Where the gap is positive, the prices are safe for overs and unsafe for unders** [I].
+- **Verdicts near a threshold are fragile.** Three cells changed when two small faults in the test were fixed on 8 December (below): shots on target in other top divisions went from caution to do not trust on one bin at -3.2, Championship fouls from trust to caution, League One and Two corners from caution to trust. None of the overall gaps moved by more than 0.1 [M].
 
 ## What this does not show
 

@@ -49,6 +49,12 @@ def test_markdown_writes_whole_numbers_without_decimals() -> None:
     assert report.markdown(frame).splitlines()[2] == "| 1,200 | 40 |"
 
 
+def test_markdown_writes_a_season_as_a_year_not_a_quantity() -> None:
+    frame = pd.DataFrame({"season": np.array([2027]), "n": np.array([11168])})
+
+    assert report.markdown(frame).splitlines()[2] == "| 2027 | 11,168 |"
+
+
 def test_verdict_row_reports_the_gap_and_the_rule_verdict() -> None:
     table = _rows("new", p=0.50, hit_rate=0.50)
 

@@ -33,6 +33,7 @@ SUMMARY_COLUMNS = ["n", "matches", "predicted", "observed", "gap", "se", "log_lo
 BIN_COLUMNS = ["bin", "n", "predicted", "observed", "gap", "se"]
 NOISE_NOTE = "inside two standard errors: could be noise, sample too small to tell"
 THREE_DECIMALS = ("log_loss", "brier")
+YEARS = ("season",)
 WORST_BIN = "largest miss in a bin holding a tenth of the lines"
 
 PRICE_SEASON = 2027
@@ -67,6 +68,8 @@ def _cell(column: object, value: object) -> str:
         return str(value)
     if pd.isna(value):
         return ""
+    if column in YEARS:
+        return str(int(value))
     if float(value).is_integer() and column not in THREE_DECIMALS:
         return f"{int(value):,}"
     return f"{value:.3f}" if column in THREE_DECIMALS else f"{value:.2f}"
