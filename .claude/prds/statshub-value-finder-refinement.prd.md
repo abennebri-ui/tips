@@ -1,6 +1,6 @@
 # StatsHub value finder refinement
 
-Source research: `reports/Football prop value finding.md` (8 December 2026). Evidence marks used below are the report's: [F] full text read, [S] search summary or show notes only, [M] measured by the research on public match data, [C] computed arithmetic, [I] inferred, [U] unverified.
+Source research: `reports/Football prop value finding.md` (8 December 2026, with an addendum from two podcast transcripts). Evidence marks used below are the report's: [F] full text read, [T] machine transcript of the speaker's own words, [S] search summary or show notes only, [M] measured by the research on public match data, [C] computed arithmetic, [I] inferred, [U] unverified.
 
 ## Problem
 The owner of the StatsHub value finder skill runs it on most matchdays and it rarely returns a bet, so there is little to act on. The research shows this is a design outcome, not a market finding: the skill's stacked safety rules require the model to beat the best bookmaker price by 13% on two-way markets and 18-21% on over-only player props, and its rules for multiple legs cannot be met at all at equal prices [C]. Separately, several of the constants behind its fair prices are measurably wrong, so some bets it should pass are rejected and some it should reject are admitted [M].
@@ -12,6 +12,7 @@ The owner of the StatsHub value finder skill runs it on most matchdays and it ra
 - Measured against match outcomes, the single dispersion figure is materially wrong for 8 of 11 stats, the venue factor has the wrong sign for fouls and cards, the position-vs-opponent step makes forecasts worse on all five stats tested, and a match-odds term improves team shots, shots on target and corners [M]. The shots, shots-on-target and tackles measurements rest on one partial season [U].
 - No source read shows that 15 or more genuine value bets a week is attainable at Bet365, Sky Bet and Paddy Power, and no study tests UK player-prop prices against outcomes [U].
 - No sharp reference price exists anywhere for player shots, fouls or tackles [F]. For team corners and cards, StatsHub already carries Pinnacle and Betfair Exchange prices that the skill does not use by name [F].
+- Sky Bet and Paddy Power take their player-market prices from one supplier, Abelson, and Bet365 prices in-house, according to Abelson's chief betting officer [T]. That feed is a team expectancy times a player share. He names where it goes wrong: players out of position, the 45-60 minutes after lineups, matches not traded in play, an absent high-share player, and cards around suspensions [T]. His examples are goalscorer and card prices; applying them to shots, fouls and tackles is an inference [I].
 
 ## Users
 - **Primary**: the skill's owner. UK recreational bettor, hands-on on matchdays, bets under £10 a time at Bet365, Sky Bet and Paddy Power only, needs 5-10 minutes to place a bet. Triggered whenever there are fixtures with prop prices, in any league those three books price.
@@ -35,6 +36,8 @@ We'll know we're right when **matchday scans produce 15 or more qualifying bets 
 
 **In scope after the MVP**
 - Candidate pool built from pricing-error situations (role or position change, set-piece or penalty duty, absent teammates, transfers, match-odds moves, settlement-rule differences) instead of hit-rate screens.
+- A watchlist prepared before lineups are announced, saying which players would be mispriced if they start in which role, so the owner can act in the window after team news.
+- Disagreement between Bet365 and the Sky Bet / Paddy Power pair treated as the main market signal, since they are the only two independent opinions.
 - Every line of a player's ladder priced at all three books from one distribution.
 - A separate fair price per bookmaker settlement rule (non-starter, substitute and extra-time treatment).
 - Player-prop scanning timed to confirmed lineups; team props earlier.
@@ -79,7 +82,8 @@ We'll know we're right when **matchday scans produce 15 or more qualifying bets 
 - [x] UK Odds API seven-day trial: the owner agreed to run it, 8 December 2026. Start it only when the checks it feeds are ready, since the trial lasts seven days. First thing to establish: whether it returns Bet365 shots and fouls, which is the vendor's own untested claim.
 - [ ] Should the margin assumed on over-only props rise with price? The direction is supported on main markets [F]; on UK player props it is untested [U].
 - [x] Lower leagues: softer in the owner's experience (owner-reported, 8 December 2026; no source read confirms or denies it), but not a priority. Cover them where prices exist; do not build anything specifically for them.
-- [ ] YouTube transcripts could not be read by the research. The owner agreed to supply captions for the two most relevant recordings (Smart Betting Club episode 88 with Jeevan Jeyaratnam, and the Smart Bash 2026 panel); pending.
+- [x] YouTube transcripts: resolved 8 December 2026. The two most relevant recordings were transcribed from the podcast's audio feed; findings are in the report's addendum.
+- [ ] Do the supplier's known weak points (position, lineups, absences) show up in shots, fouls and tackles prices as they do in goalscorer prices? Untested [I]; the four-week trial and the API trial can show it.
 
 ## Risks
 | Risk | Likelihood | Impact | Mitigation |
@@ -87,7 +91,7 @@ We'll know we're right when **matchday scans produce 15 or more qualifying bets 
 | The lower gate admits bets that are not value because the model is wrong | Medium | High | Milestone 3 before the wider search is trusted; state per stat which prices passed the backtest |
 | No feedback loop: with logging and closing prices out of scope, results will not show within a season whether the method works (about 1,600 bets needed at a 5% edge and odds of 2.0 [C]) | High | High | One-off backtest in bulk; owner informed of the limit |
 | 15 genuine bets a week is not attainable at three books | Medium | Medium | Treat 15 as a target to test over four weeks, not a guarantee; report the count honestly, including zero |
-| Accounts restricted: 46.78% of restricted UK accounts were in profit [F]; sources disagree on whether small stakes help [U] | Medium | High | Out of scope by the owner's choice; revisit if a restriction occurs |
+| Accounts restricted: 46.78% of restricted UK accounts were in profit [F]; a tier-one operator is reported to score bets on closing prices, props included [T]; sources disagree on whether small stakes help [U] | Medium | High | Out of scope by the owner's choice; revisit if a restriction occurs |
 | Measured constants for shots, shots on target and tackles rest on one partial season | Medium | Medium | Re-measure when more data is available; mark those stats as less secure |
 | Substitute and settlement rules are owner-reported, have no clear published source, and can change | Low to medium | Medium | State the assumed rule beside each fair price; the owner corrects it when a book changes |
 | Only two independent price sources (Bet365, and Sky Bet / Paddy Power together), with Sky Bet shading Super Sub markets, so apparent gaps between books may be rule differences, not value | High | Medium | Separate fair price per settlement rule (milestone 2); never count Sky Bet and Paddy Power as two confirmations |
