@@ -1,0 +1,91 @@
+# StatsHub value finder refinement
+
+Source research: `reports/Football prop value finding.md` (8 December 2026). Evidence marks used below are the report's: [F] full text read, [S] search summary or show notes only, [M] measured by the research on public match data, [C] computed arithmetic, [I] inferred, [U] unverified.
+
+## Problem
+The owner of the StatsHub value finder skill runs it on most matchdays and it rarely returns a bet, so there is little to act on. The research shows this is a design outcome, not a market finding: the skill's stacked safety rules require the model to beat the best bookmaker price by 13% on two-way markets and 18-21% on over-only player props, and its rules for multiple legs cannot be met at all at equal prices [C]. Separately, several of the constants behind its fair prices are measurably wrong, so some bets it should pass are rejected and some it should reject are admitted [M].
+
+## Evidence
+- Owner's report: regular use over several weeks, "rarely finds picks". Not measured: picks were bet but never recorded, and the StatsHub account holds one saved pick. Assumption on the size of the problem; needs validation via a count of qualifying bets per scan once the new gate is in use.
+- Required model edge under the current rules, recomputed in code: 13.0% / 18.0% / 21.3% at the 5% / 8% / 10% thresholds, at every price from 1.3 to 4.0 [C]. A bet cannot pass on price alone, because that needs a best price 12.9-18.3% above the second-best and the skill treats 10% or more as suspect [C].
+- Published thresholds are far lower: Data Golf's total profit peaked at a raw model edge of 8% (golf) [F]; Buchdahl used 2% against a sharp price on football main markets [F]. Both are other markets; transfer to UK football props is an inference [I].
+- Measured against match outcomes, the single dispersion figure is materially wrong for 8 of 11 stats, the venue factor has the wrong sign for fouls and cards, the position-vs-opponent step makes forecasts worse on all five stats tested, and a match-odds term improves team shots, shots on target and corners [M]. The shots, shots-on-target and tackles measurements rest on one partial season [U].
+- No source read shows that 15 or more genuine value bets a week is attainable at Bet365, Sky Bet and Paddy Power, and no study tests UK player-prop prices against outcomes [U].
+- No sharp reference price exists anywhere for player shots, fouls or tackles [F]. For team corners and cards, StatsHub already carries Pinnacle and Betfair Exchange prices that the skill does not use by name [F].
+
+## Users
+- **Primary**: the skill's owner. UK recreational bettor, hands-on on matchdays, bets under £10 a time at Bet365, Sky Bet and Paddy Power only, needs 5-10 minutes to place a bet. Triggered whenever there are fixtures with prop prices, in any league those three books price.
+- **Not for**: anyone betting at other bookmakers or exchanges, bettors wanting main match markets (result, goals, handicaps), or anyone needing audited proof of profitability.
+
+## Hypothesis
+We believe **one decision gate set near a raw model edge of 8-10%, fair prices built on measured per-stat constants, and a candidate pool built from pricing-error situations and priced across every line at all three books** will **turn scans that return almost nothing into scans that return a usable list of genuine value bets** for **the skill's owner**.
+We'll know we're right when **matchday scans produce 15 or more qualifying bets a week over four consecutive matchweeks, and the fair probabilities behind them are shown to be calibrated against historical match outcomes in a one-off backtest**.
+
+## Success Metrics
+| Metric | Target | How measured |
+|---|---|---|
+| Qualifying bets per week | 15 or more, over four consecutive matchweeks | Count stated at the end of each scan. TBD — needs validation via the owner's agreement to a per-scan count, since ongoing logging is out of scope |
+| Calibration of fair probabilities | Predicted and observed frequencies agree within TBD points per bin, for each stat | One-off walk-forward backtest against historical match outcomes. Tolerance TBD — needs validation via the first backtest run |
+| Improvement over current constants | Lower forecast error than the v4 constants on every stat priced | Same backtest, old constants against new |
+| Scan cost | More players priced per scan than v4 at the same call budget | Count of players fully priced per scan. Baseline TBD — needs validation via one v4 scan |
+| Time to act | A pick can still be placed 5-10 minutes after it is shown | Owner's judgement during the four-week trial |
+
+## Scope
+**MVP** — a revised skill in which (1) a single gate replaces the stacked ones, (2) fair prices use measured per-stat constants in place of single placeholders, and (3) the one-off backtest has been run and its result is stated in the skill. This is the minimum that tests both halves of the hypothesis: more bets pass, and the prices behind them are checked against outcomes.
+
+**In scope after the MVP**
+- Candidate pool built from pricing-error situations (role or position change, set-piece or penalty duty, absent teammates, transfers, match-odds moves, settlement-rule differences) instead of hit-rate screens.
+- Every line of a player's ladder priced at all three books from one distribution.
+- A separate fair price per bookmaker settlement rule (non-starter, substitute and extra-time treatment).
+- Player-prop scanning timed to confirmed lineups; team props earlier.
+- Team corners and cards priced against the Pinnacle and Betfair Exchange prices StatsHub already carries.
+- Multiples built only from bets that passed the singles gate; bet builder joint prices that reflect measured correlations.
+- Any outside data source, free or paid, where it measurably improves prices or coverage.
+
+**Out of scope**
+- Closing-price tracking on props — the owner considers prop closing prices useless; the evidence read is mixed and the current review rule would show a 7% loss by construction [C].
+- An ongoing logging, snapshot or proof regime — the owner declined it. Consequence recorded under Risks.
+- Main match markets (result, goals, both teams to score, handicaps) — not wanted.
+- Betting at other bookmakers or exchanges — other books' prices are reference only.
+- Designing around account restrictions — stakes are under £10 and the owner accepts the risk for now.
+- Staking changes — flat small stakes stay.
+
+## Delivery Milestones
+<!-- Business outcomes, not engineering tasks. /plan turns each into a plan. -->
+<!-- Status: pending | in-progress | complete -->
+
+| # | Milestone | Outcome | Status | Plan |
+|---|---|---|---|---|
+| 1 | One gate | A bet passes on a single stated edge requirement; scans stop returning empty because of stacked rules | pending | — |
+| 2 | Corrected fair prices | Fair odds for each stat use measured constants, match odds and realistic minutes, and differ by bookmaker where settlement rules differ | pending | — |
+| 3 | Prices checked against outcomes | The owner can see, per stat and league tier, whether the fair probabilities are calibrated, and which to trust | pending | — |
+| 4 | Wider, better-aimed search | Each scan prices several times as many players and lines, starting from situations where prices are likely wrong, at the time of day prices are most actionable | pending | — |
+| 5 | Team props against a sharp price | Corners and cards bets are judged against Pinnacle and the exchange where StatsHub has them | pending | — |
+| 6 | Multiples and builders that can pass | Multiples and bet builders are offered when genuinely priced above fair, instead of never | pending | — |
+| 7 | Open market facts settled | The owner knows whether Sky Bet and Paddy Power are one price, what each book's settlement rules are, and whether a paid feed of the three books' prop prices exists | pending | — |
+
+## Open Questions
+- [ ] Gate setting: the research gives two equivalent options (keep the 40% market weight with a 3% threshold, or 20% with 5%). Both land near a raw 8-10% model edge. Which does the owner prefer, or should the backtest decide?
+- [ ] Is a one-off backtest against historical match outcomes acceptable to the owner? It is not logging and uses no closing prices, but it is a form of proof, which the owner asked to skip.
+- [ ] Will the owner accept a per-scan count of qualifying bets for four weeks, so the 15-a-week target can be judged at all?
+- [ ] Are Sky Bet and Paddy Power one price source? If so the owner has two independent prices, not three, and the 15-a-week target is harder [U].
+- [ ] Bet365 and Paddy Power settlement and substitute rules are unverified; their help sites could not be read. Can the owner read them in a browser, or paste them in?
+- [ ] Is the UK Odds API seven-day trial worth running? It claims the three books' player props at £149 a month; the claim is the vendor's own and untested.
+- [ ] Should the margin assumed on over-only props rise with price? The direction is supported on main markets [F]; on UK player props it is untested [U].
+- [ ] Do lower leagues offer softer prices net of their higher margins? Unproven [U]; the backtest can cover model accuracy there but not price softness.
+- [ ] YouTube transcripts could not be read. Can the owner supply captions for the two most relevant recordings (Smart Betting Club episode 88 and the Smart Bash 2026 panel)?
+
+## Risks
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| The lower gate admits bets that are not value because the model is wrong | Medium | High | Milestone 3 before the wider search is trusted; state per stat which prices passed the backtest |
+| No feedback loop: with logging and closing prices out of scope, results will not show within a season whether the method works (about 1,600 bets needed at a 5% edge and odds of 2.0 [C]) | High | High | One-off backtest in bulk; owner informed of the limit |
+| 15 genuine bets a week is not attainable at three books | Medium | Medium | Treat 15 as a target to test over four weeks, not a guarantee; report the count honestly, including zero |
+| Accounts restricted: 46.78% of restricted UK accounts were in profit [F]; sources disagree on whether small stakes help [U] | Medium | High | Out of scope by the owner's choice; revisit if a restriction occurs |
+| Measured constants for shots, shots on target and tackles rest on one partial season | Medium | Medium | Re-measure when more data is available; mark those stats as less secure |
+| Rules assumed for Bet365 and Paddy Power are wrong | Medium | Medium | Milestone 7; until then label those fair prices as unverified-rule |
+| The books' prices already reflect substitute promotions or shared feeds, so apparent gaps are not real | Medium | Medium | Same-minute price comparison in milestone 7 |
+| Remote betting duty rises on 1 April 2027 and may widen margins [S] | Low | Medium | Re-check assumed margins after that date |
+
+---
+*Status: DRAFT — requirements only. Implementation planning pending via /plan.*
