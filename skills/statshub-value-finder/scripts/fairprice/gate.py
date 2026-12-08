@@ -11,14 +11,18 @@ being judged is left out of its own reference, and with too few other
 bookmakers there is no market chance and no bet.
 
 Where two of the owner's bookmakers settle the same market differently, the
-other one's price is converted by the ratio of the model's chances under the
-two rules before it is used as a reference.
+other one's price has its margin taken off first and the chance is then
+converted by the ratio of the model's chances under the two rules.
+
+The reference leaves the judged bookmaker out, while the power was measured on
+the best price with every bookmaker in; the reference is therefore a touch
+lower than the price the power was fitted to, which leans against the bet.
 """
 
 from __future__ import annotations
 
 import math
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Collection, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -93,12 +97,13 @@ def verdict(price: float, model: float, reference: Reference, gate: GateConstant
         )
         return {**out, "passes": False, "reason": reason}
     final = final_chance(reference.chance, model, gate.market_weight)
-    edge = price * final - 1.0
+    out = {**out, "market_chance": _round(reference.chance), "final_chance": _round(final)}
+    if final <= 0:
+        return {**out, "passes": False, "reason": "the final chance is zero"}
+    edge = _round(price * final - 1.0)
     out = {
         **out,
-        "market_chance": _round(reference.chance),
-        "final_chance": _round(final),
-        "edge": _round(edge),
+        "edge": edge,
         "bet_at_or_better": _at_or_better(final, gate.threshold),
         "passes": bool(edge >= gate.threshold),
     }
@@ -118,7 +123,7 @@ def _one_sided_reference(
     candidates: Sequence[tuple[float, float]], gate: GateConstants
 ) -> Reference:
     """Reference from other books' prices, each with the ratio that converts its rule."""
-    if len(candidates) < gate.min_other_books:
+    if not candidates or len(candidates) < gate.min_other_books:
         return Reference(None, len(candidates))
     chance = min(
         min(1.0, one_sided_chance(price, gate.anchor_power) * ratio) for price, ratio in candidates
@@ -127,9 +132,18 @@ def _one_sided_reference(
     return Reference(chance, len(candidates), 1.0 / like_for_like)
 
 
-def _others(entry: Mapping[str, Any], where: str) -> list[tuple[float, float]]:
+def _entry_prices(
+    entry: Mapping[str, Any], known: Collection[str] | None, where: str
+) -> tuple[dict[str, float], list[float]]:
+    """Every price in one line's entry, checked: the named bookmakers' and the others'."""
+    named = [book for book in entry if book != OTHERS]
+    if known is not None:
+        for book in named:
+            if book not in known:
+                raise ValueError(f"{where}: {book!r} is not among the bookmakers priced")
+    books = {book: _price(entry[book], f"{where}.{book}") for book in named}
     listed = rows(entry.get(OTHERS, []), f"{where}.{OTHERS}")
-    return [(_price(value, f"{where}.{OTHERS}"), 1.0) for value in listed]
+    return books, [_price(value, f"{where}.{OTHERS}") for value in listed]
 
 
 def _line_key(raw: Any, where: str) -> str:
@@ -138,6 +152,17 @@ def _line_key(raw: Any, where: str) -> str:
     except (TypeError, ValueError) as error:
         raise ValueError(f"{where}: {raw!r} is not a line") from error
     return str(half_line(value, where))
+
+
+def _entries(market: Any, where: str) -> dict[str, Mapping[str, Any]]:
+    """The market block by line, each line written the one way the prices use."""
+    out: dict[str, Mapping[str, Any]] = {}
+    for raw_line, raw_entry in mapping(market, where).items():
+        line = _line_key(raw_line, where)
+        if line in out:
+            raise ValueError(f"{where}: line {line} is given more than once")
+        out[line] = mapping(raw_entry, f"{where}.{line}")
+    return out
 
 
 def _model_chance(table: Mapping[str, Any], line: str, where: str) -> float:
@@ -149,35 +174,35 @@ def _model_chance(table: Mapping[str, Any], line: str, where: str) -> float:
 def _player_book(
     book: str,
     line: str,
-    entry: Mapping[str, Any],
+    books: Mapping[str, float],
+    others: Sequence[float],
     priced: Mapping[str, Any],
     status: str,
     gate: GateConstants,
-    where: str,
 ) -> Verdict:
-    by_bookmaker = priced["by_bookmaker"]
-    if book not in by_bookmaker:
-        raise ValueError(f"{where}: {book!r} is not among the bookmakers priced")
-    price = _price(entry[book], f"{where}.{book}")
+    by_bookmaker, price = priced["by_bookmaker"], books[book]
     rule = by_bookmaker[book]["rule"]
     table = priced["prices"][rule]
     if isinstance(table, str):
         return {"price": price, "passes": False, "reason": table}
     if status != STARTER and not Rule(rule).needs_start:
         return {"price": price, "passes": False, "reason": NEEDS_LINEUP}
-    model = _model_chance(table, line, where)
-    candidates = _others(entry, where)
-    for other, raw in entry.items():
-        if other in (OTHERS, book):
+    model = float(table[line]["p_over"])
+    candidates = [(other, 1.0) for other in others]
+    for name, their_price in books.items():
+        theirs = priced["prices"][by_bookmaker[name]["rule"]]
+        if name == book or isinstance(theirs, str):
             continue
-        if other not in by_bookmaker:
-            raise ValueError(f"{where}: {other!r} is not among the bookmakers priced")
-        theirs = priced["prices"][by_bookmaker[other]["rule"]]
-        if isinstance(theirs, str) or _model_chance(theirs, line, where) <= 0:
-            continue
-        ratio = model / _model_chance(theirs, line, where)
-        candidates.append((_price(raw, f"{where}.{other}"), ratio))
+        their_model = float(theirs[line]["p_over"])
+        if model > 0 and their_model > 0:
+            candidates.append((their_price, model / their_model))
     return verdict(price, model, _one_sided_reference(candidates, gate), gate)
+
+
+def _check_priced(priced: Mapping[str, Any], line: str, where: str) -> None:
+    for table in priced["prices"].values():
+        if not isinstance(table, str):
+            _model_chance(table, line, where)
 
 
 def judge_player_stat(
@@ -185,13 +210,12 @@ def judge_player_stat(
 ) -> dict[str, dict[str, dict[str, Verdict]]]:
     """Verdicts for one player stat: line -> "over" -> bookmaker."""
     out: dict[str, dict[str, dict[str, Verdict]]] = {}
-    for raw_line, raw_entry in mapping(market, where).items():
-        line = _line_key(raw_line, where)
-        entry = mapping(raw_entry, f"{where}.{line}")
-        books = [book for book in entry if book != OTHERS]
+    for line, entry in _entries(market, where).items():
+        _check_priced(priced, line, f"{where}.{line}")
+        books, others = _entry_prices(entry, priced["by_bookmaker"], f"{where}.{line}")
         out[line] = {
             OVER: {
-                book: _player_book(book, line, entry, priced, status, gate, f"{where}.{line}")
+                book: _player_book(book, line, books, others, priced, status, gate)
                 for book in books
             }
         }
@@ -224,11 +248,11 @@ def _two_sided(
 def _one_sided_team(
     entry: Mapping[str, Any], p_over: float, gate: GateConstants, where: str
 ) -> dict[str, dict[str, Verdict]]:
-    books = {book: _price(raw, f"{where}.{book}") for book, raw in entry.items() if book != OTHERS}
+    books, others = _entry_prices(entry, None, where)
     verdicts = {}
     for book, price in books.items():
-        elsewhere = [(other, 1.0) for name, other in books.items() if name != book]
-        reference = _one_sided_reference([*_others(entry, where), *elsewhere], gate)
+        elsewhere = [other for name, other in books.items() if name != book]
+        reference = _one_sided_reference([(other, 1.0) for other in [*others, *elsewhere]], gate)
         verdicts[book] = verdict(price, p_over, reference, gate)
     return {OVER: verdicts}
 
@@ -238,9 +262,7 @@ def judge_team_stat(
 ) -> dict[str, dict[str, dict[str, Verdict]]]:
     """Verdicts for one team stat: line -> side -> bookmaker."""
     out = {}
-    for raw_line, raw_entry in mapping(market, where).items():
-        line = _line_key(raw_line, where)
-        entry = mapping(raw_entry, f"{where}.{line}")
+    for line, entry in _entries(market, where).items():
         p_over = _model_chance(lines, line, f"{where}.{line}")
         if CONSENSUS in entry:
             out[line] = _two_sided(line, entry, p_over, gate, f"{where}.{line}")
@@ -257,7 +279,7 @@ def _judged_players(
         stats = {}
         for stat, result in player["stats"].items():
             market = mapping(asked["stats"][stat] or {}, f"{player['name']}.{stat}").get("market")
-            if market is None:
+            if not market:
                 stats[stat] = result
                 continue
             where = f"{player['name']}.{stat}.market"
@@ -273,7 +295,7 @@ def _judged_teams(
     out = {}
     for side, stats in priced.items():
         team = mapping(mapping(request["teams"], "teams")[side], f"teams.{side}")
-        markets = mapping(team.get("market", {}), f"teams.{side}.market")
+        markets = mapping(team.get("market") or {}, f"teams.{side}.market")
         unknown = sorted(set(markets) - set(stats))
         if unknown:
             raise ValueError(f"teams.{side}.market has {unknown} but they were not priced")

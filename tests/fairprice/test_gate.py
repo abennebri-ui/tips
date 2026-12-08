@@ -239,3 +239,72 @@ def test_a_market_for_a_team_stat_that_was_not_priced_is_refused() -> None:
     reply, status = cli.run(json.dumps(request))
 
     assert status == 1 and "were not priced" in reply["error"]
+
+
+def test_a_final_chance_of_zero_is_no_bet_not_a_crash() -> None:
+    all_model = GateConstants(0.0, 0.03, 1.0, 3, 0.10)
+
+    found = gate.verdict(2.0, 0.0, Reference(0.5, 3, next_best=2.0), all_model)
+
+    assert found["passes"] is False and "bet_at_or_better" not in found
+
+
+def test_a_model_chance_of_zero_leaves_the_other_rule_s_price_out_of_the_reference() -> None:
+    market = {"1.5": {"Bet365": 9.0, "Sky Bet": 2.5, "others": [8.0, 8.0, 8.0]}}
+
+    found = gate.judge_player_stat(market, _priced(must=0.0), "starter", PLAIN, "x")["1.5"]["over"]
+
+    assert found["Bet365"]["other_books"] == 3
+    assert found["Bet365"]["passes"] is False
+
+
+def test_no_other_prices_at_all_is_no_market_chance_whatever_the_setting() -> None:
+    lenient = GateConstants(0.9, 0.03, 1.0, 0, 0.10)
+
+    found = gate.judge_player_stat({"1.5": {"Bet365": 2.0}}, _priced(), "starter", lenient, "x")
+
+    assert found["1.5"]["over"]["Bet365"]["passes"] is False
+
+
+def test_the_margin_comes_off_the_other_book_s_price_before_its_rule_is_converted() -> None:
+    measured = GateConstants(0.9, 0.03, 1.07, 1, 0.10)
+    market = {"1.5": {"Bet365": 2.2, "Sky Bet": 2.5}}
+
+    found = gate.judge_player_stat(market, _priced(), "starter", measured, "x")["1.5"]["over"]
+
+    assert found["Bet365"]["market_chance"] == pytest.approx(0.4**1.07 * 0.5 / 0.4, abs=1e-4)
+
+
+def test_the_same_line_written_twice_is_refused() -> None:
+    market = {"1.5": {"Bet365": 2.0}, "1.50": {"Bet365": 9.0}}
+
+    with pytest.raises(ValueError, match="more than once"):
+        gate.judge_player_stat(market, _priced(), "starter", PLAIN, "x")
+
+
+def test_every_price_in_an_entry_is_checked_even_when_the_judged_book_is_not_eligible() -> None:
+    market = {"1.5": {"Sky Bet": 3.0, "Betfred": 2.0, "others": [2.0, 2.0, 2.0]}}
+
+    with pytest.raises(ValueError, match="not among the bookmakers"):
+        gate.judge_player_stat(market, _priced(), "unconfirmed", PLAIN, "x")
+
+
+def test_pass_or_fail_agrees_with_the_edge_as_shown() -> None:
+    # 2.0 x 0.51498 - 1 = 0.02996, shown as 0.03
+    found = gate.verdict(2.0, 0.64980, Reference(0.5, 3, next_best=2.0), PLAIN)
+
+    assert found["edge"] == 0.03 and found["passes"] is True
+
+
+@pytest.mark.parametrize("empty", [None, {}])
+def test_an_empty_market_block_changes_nothing(empty) -> None:
+    request = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    request["teams"]["home"]["market"] = empty
+    first = next(iter(request["players"][0]["stats"]))
+    request["players"][0]["stats"][first]["market"] = empty
+
+    reply, status = cli.run(json.dumps(request))
+    plain, _ = cli.run(FIXTURE.read_text(encoding="utf-8"))
+
+    assert status == 0, reply["error"]
+    assert reply["data"] == plain["data"]

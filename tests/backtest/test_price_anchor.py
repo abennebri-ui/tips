@@ -81,3 +81,8 @@ def test_measure_refuses_lines_with_a_gap_in_them() -> None:
 def test_measure_needs_more_than_one_match() -> None:
     with pytest.raises(ValueError, match="two matches"):
         anchor.measure(_lines(power=1.0, matches=1))
+
+
+def test_a_fit_at_the_edge_of_the_range_searched_is_refused() -> None:
+    with pytest.raises(ValueError, match="edge of the range"):
+        anchor.measure(_lines(power=1.6, matches=30))

@@ -355,7 +355,9 @@ def load_bets(folder: Path, priced_with: Path, fpl_root: Path) -> pd.DataFrame:
 
 def anchor_measure(bets: pd.DataFrame) -> dict[str, object]:
     """The margin on the best price and the market weight, on starters' bets that stood."""
-    standing = bets[(bets["status"] == join.BET) & bets["started"].astype(bool)]
+    standing = bets[(bets["status"] == join.BET) & bets["started"].fillna(False).astype(bool)]
+    if standing.empty:
+        raise ValueError("no bet stood on a starter, so the anchor cannot be measured")
     dates = pd.to_datetime(standing["date"])
     sample = f"{COMPETITION}, {dates.min():%Y-%m-%d} to {dates.max():%Y-%m-%d}"
     return {**anchor.measure(gate.one_per_line(standing)), "sample": sample}

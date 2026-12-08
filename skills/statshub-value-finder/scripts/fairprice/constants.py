@@ -211,7 +211,7 @@ def _gate(block: Mapping[str, Any] | None) -> GateConstants | None:
         row = _require(block, key, "gate")
         return _in_range(_finite(row, "value", f"gate.{key}"), bounds, f"gate.{key}")
 
-    books = value("min_other_books", (0, MAX_BOOKS))
+    books = value("min_other_books", (1, MAX_BOOKS))
     if books != int(books):
         raise ValueError(f"gate.min_other_books must be a whole number, got {books!r}")
     return GateConstants(

@@ -287,6 +287,13 @@ def test_anchor_is_measured_on_starters_bets_that_stood() -> None:
     assert 0.9 <= measured["anchor_power"] <= 1.3
 
 
+def test_anchor_cannot_be_measured_when_no_bet_stood_on_a_starter() -> None:
+    bets = _bets().assign(status="void: did not start")
+
+    with pytest.raises(ValueError, match="no bet stood on a starter"):
+        report.anchor_measure(bets)
+
+
 def test_load_bets_needs_pulled_files(tmp_path) -> None:
     with pytest.raises(FileNotFoundError, match="no pulled price files"):
         report.load_bets(tmp_path, tmp_path / "x.pkl", tmp_path)

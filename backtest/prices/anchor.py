@@ -7,7 +7,9 @@ short ones (what the price bands showed). The market weight is then refitted
 with that market chance. Both come with an interval from resampling matches.
 
 These are measurements on the whole price sample, not a forecast test: the
-figures have seen the lines they describe.
+figures have seen the lines they describe. The power is fitted to the best
+price with every bookmaker in; the gate applies it to the best price at the
+other bookmakers, which is the same or a little lower.
 """
 
 from __future__ import annotations
@@ -77,6 +79,8 @@ def measure(lines: pd.DataFrame) -> dict[str, object]:
         raise ValueError("need lines from at least two matches to measure the anchor")
     best, model, hit = (lines[column].to_numpy(float) for column in ("best", "p", "hit"))
     power, weight = _fit(best, model, hit)
+    if power in (POWER_GRID[0], POWER_GRID[-1]):
+        raise ValueError(f"the fitted power {power} is at the edge of the range searched")
     again = [_fit(best[rows], model[rows], hit[rows]) for rows in _resamples(match_ids)]
     return {
         "anchor_power": power,

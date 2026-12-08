@@ -157,6 +157,7 @@ def test_missing_file_is_reported(tmp_path) -> None:
         (("gate", "threshold", "value"), -0.01, "threshold"),
         (("gate", "anchor_power", "value"), 3.0, "anchor_power"),
         (("gate", "min_other_books", "value"), 2.5, "min_other_books"),
+        (("gate", "min_other_books", "value"), 0, "min_other_books"),
     ],
 )
 def test_implausible_constants_are_refused(raw: dict, path, value, message) -> None:
