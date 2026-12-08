@@ -42,6 +42,8 @@ PASS_MARK = (
     "standard errors; do not trust if a bin with a tenth of the lines misses by over three points"
 )
 POINTS = score.POINTS
+EDGE_EDGES = (-1.0, -0.2, -0.1, 0.0, 0.1, float("inf"))
+EDGE_LABELS = ("below -20%", "-20% to -10%", "-10% to 0%", "0% to 10%", "10% and over")
 MATCHES_A_WEEK = 10
 MARGIN_COLUMNS = ["n", "matches", "implied", "observed", "margin", "se"]
 
@@ -235,6 +237,38 @@ def _by_line(lines: pd.DataFrame) -> pd.DataFrame:
     return out.rename(columns={"implied": "price implies", "fair": "fair chance"})
 
 
+def by_edge(lines: pd.DataFrame) -> pd.DataFrame:
+    """How bets fared, grouped by the edge the fair price alone claimed at the price taken."""
+    edge = lines["price"] * lines["p"] - 1.0
+    band = pd.cut(edge, EDGE_EDGES, labels=EDGE_LABELS, right=False)
+    table = lines.assign(band=band, returned=lines["hit"] * lines["price"] - 1.0)
+    rows = []
+    for label, group in table.groupby("band", observed=True):
+        rows.append(
+            {
+                "edge claimed": str(label),
+                "n": len(group),
+                "matches": group["match_id"].nunique(),
+                "price implies": POINTS * float((1.0 / group["price"]).mean()),
+                "fair chance": POINTS * float(group["p"].mean()),
+                "observed": POINTS * float(group["hit"].mean()),
+                "return per pound": float(group["returned"].mean()),
+                "return se": score.clustered_se(
+                    group["returned"].to_numpy(), group["match_id"].to_numpy()
+                ),
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def _gate_on_all(lines: pd.DataFrame, assumed_margin: float) -> pd.DataFrame:
+    record = {
+        setting.label: gate.check(gate.passed(lines, setting, assumed_margin))
+        for setting in gate.CANDIDATES
+    }
+    return _gate_table({"second_half": record}, lines["match_id"].nunique())
+
+
 def _role(bets: pd.DataFrame) -> pd.Series:
     return bets["started"].astype(bool).map({True: "starter", False: "substitute"})
 
@@ -281,9 +315,14 @@ def price_sections(bets: pd.DataFrame, assumed_margin: float) -> tuple[list[Sect
         ),
         ("Price, fair chance and result by stat and line (starters)", _by_line(lines)),
         ("Each chance scored on the same lines (starters)", _forecasts(lines, assumed_margin)),
+        ("Results by the edge the fair price claimed (starters)", by_edge(lines)),
         (
             "Gate settings on the later half of the matches (starters)",
             _gate_table(decision, later),
+        ),
+        (
+            "Gate settings on every match (starters; includes the fitting half)",
+            _gate_on_all(lines, assumed_margin),
         ),
     ]
     return sections, gate_note(decision, gate.fit_weight(lines, assumed_margin))

@@ -213,6 +213,49 @@ def test_gate_note_also_gives_the_weight_fitted_on_every_line() -> None:
     assert "On every line together" in note
 
 
+def test_price_sections_show_how_bets_fared_by_the_edge_the_fair_price_claimed() -> None:
+    sections, _ = report.price_sections(_bets(), assumed_margin=0.0)
+
+    table = dict(sections)["Results by the edge the fair price claimed (starters)"]
+
+    bets = _bets()
+    assert table["n"].sum() == int(((bets["status"] == "bet") & bets["started"]).sum())
+    assert list(table.columns) == [
+        "edge claimed",
+        "n",
+        "matches",
+        "price implies",
+        "fair chance",
+        "observed",
+        "return per pound",
+        "return se",
+    ]
+
+
+def test_edge_bands_put_a_bet_in_the_band_its_edge_falls_in() -> None:
+    lines = pd.DataFrame(
+        {
+            "match_id": [1, 2, 3],
+            "price": [2.0, 2.0, 2.0],
+            "p": [0.30, 0.52, 0.60],
+            "hit": [0, 1, 1],
+        }
+    )
+
+    table = report.by_edge(lines)
+
+    assert table["edge claimed"].tolist() == ["below -20%", "0% to 10%", "10% and over"]
+    assert table["return per pound"].tolist() == [-1.0, 1.0, 1.0]
+
+
+def test_gate_settings_are_also_shown_on_every_match() -> None:
+    sections, _ = report.price_sections(_bets(), assumed_margin=0.0)
+
+    table = dict(sections)["Gate settings on every match (starters; includes the fitting half)"]
+
+    assert table["setting"].tolist() == [setting.label for setting in report.gate.CANDIDATES]
+
+
 def test_build_adds_the_price_half_only_when_bets_are_given() -> None:
     players = pd.concat([_rows("new", 0.5, 0.5), _rows("v4", 0.4, 0.5)])
     teams = _rows("new", 0.5, 0.5).assign(tier="Championship")
