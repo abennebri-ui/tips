@@ -93,6 +93,15 @@ def _sweep(
     return best
 
 
+def _seasons_label(starts: pd.DataFrame, scored: np.ndarray) -> str:
+    """Which seasons were scored, and how far back the players' histories reach."""
+    seasons = starts["season"]
+    first_scored, last = int(seasons[scored].min()), int(seasons.max())
+    label = f"season end years {first_scored} to {last}"
+    first = int(seasons.min())
+    return label if first == first_scored else f"{label} (history from {first})"
+
+
 def fit_stat(stat: str, max_season: int) -> PlayerStatFit:
     kind, column = PLAYER_STATS[stat]
     table = load_player_matches(kind)
@@ -133,7 +142,7 @@ def fit_stat(stat: str, max_season: int) -> PlayerStatFit:
             poisson_deviance(observed[scored], (prior * minutes / 90)[scored]), 4
         ),
         deviance_best=round(deviance, 4),
-        seasons=f"season end years {int(table['season'].min())} to {int(table['season'].max())}",
+        seasons=_seasons_label(starts, scored),
     )
 
 

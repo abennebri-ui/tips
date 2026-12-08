@@ -287,7 +287,7 @@
    "starts_scored": 98516,
    "deviance_position_only": 1.1365,
    "deviance_best": 1.0702,
-   "seasons": "season end years 2018 to 2026",
+   "seasons": "season end years 2023 to 2026 (history from 2018)",
    "prior_shrink_k": 8.0,
    "penalty_taker_add": 0.0,
    "driver": {
@@ -296,7 +296,7 @@
    },
    "security": "secure",
    "source": "FBref match logs (JaseZiv/worldfootballR_data), top five leagues",
-   "sample": "98516 starts, season end years 2018 to 2026"
+   "sample": "98516 starts, season end years 2023 to 2026 (history from 2018)"
   },
   "fouls_won": {
    "shrink_k": 5.0,
@@ -335,7 +335,7 @@
    "starts_scored": 98516,
    "deviance_position_only": 1.1922,
    "deviance_best": 1.0845,
-   "seasons": "season end years 2018 to 2026",
+   "seasons": "season end years 2023 to 2026 (history from 2018)",
    "prior_shrink_k": 5.0,
    "penalty_taker_add": 0.0,
    "driver": {
@@ -344,7 +344,7 @@
    },
    "security": "secure",
    "source": "FBref match logs (JaseZiv/worldfootballR_data), top five leagues",
-   "sample": "98516 starts, season end years 2018 to 2026"
+   "sample": "98516 starts, season end years 2023 to 2026 (history from 2018)"
   }
  },
  "minutes": {
@@ -563,8 +563,7 @@
      0.01355
     ],
     "mean_minutes": 19.43,
-    "appearances": 3689,
-    "p_appear": 0.5
+    "appearances": 3689
    },
    "CB": {
     "minutes": [
@@ -588,8 +587,7 @@
      0.076001
     ],
     "mean_minutes": 23.23,
-    "appearances": 3079,
-    "p_appear": 0.5
+    "appearances": 3079
    },
    "CM": {
     "minutes": [
@@ -613,8 +611,7 @@
      0.02407
     ],
     "mean_minutes": 20.16,
-    "appearances": 7934,
-    "p_appear": 0.5
+    "appearances": 7934
    },
    "FB": {
     "minutes": [
@@ -638,8 +635,7 @@
      0.03971
     ],
     "mean_minutes": 20.63,
-    "appearances": 6145,
-    "p_appear": 0.5
+    "appearances": 6145
    },
    "GK": {
     "minutes": [
@@ -663,8 +659,7 @@
      0.330277
     ],
     "mean_minutes": 39.03,
-    "appearances": 109,
-    "p_appear": 0.5
+    "appearances": 109
    },
    "ST": {
     "minutes": [
@@ -688,8 +683,7 @@
      0.01516
     ],
     "mean_minutes": 19.49,
-    "appearances": 7783,
-    "p_appear": 0.5
+    "appearances": 7783
    },
    "W": {
     "minutes": [
@@ -713,8 +707,7 @@
      0.02107
     ],
     "mean_minutes": 19.95,
-    "appearances": 10724,
-    "p_appear": 0.5
+    "appearances": 10724
    }
   },
   "security": "secure",

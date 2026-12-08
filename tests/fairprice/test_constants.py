@@ -134,3 +134,35 @@ def test_unknown_driver_view_is_refused(raw: dict) -> None:
 def test_missing_file_is_reported(tmp_path) -> None:
     with pytest.raises(FileNotFoundError, match="constants file not found"):
         shipped.load(tmp_path / "nowhere.json")
+
+
+@pytest.mark.parametrize(
+    ("path", "value", "message"),
+    [
+        (("team", "shots", "shrink_k_for"), 0, "shrink_k_for"),
+        (("team", "shots", "half_life"), 0, "half_life"),
+        (("team", "shots", "odds_sup"), float("nan"), "odds_sup"),
+        (("player", "shots", "shrink_k"), 0, "shrink_k"),
+        (("player", "shots", "driver", "team_stat"), "nothing", "driver"),
+        (("cards", "reference_cards_per_game"), 0, "reference_cards_per_game"),
+        (("assumptions", "p_appear_if_benched", "value"), 7, "p_appear_if_benched"),
+        (("assumptions", "one_sided_margin", "value"), -1, "one_sided_margin"),
+    ],
+)
+def test_implausible_constants_are_refused(raw: dict, path, value, message) -> None:
+    broken = copy.deepcopy(raw)
+    target = broken
+    for key in path[:-1]:
+        target = target[key]
+    target[path[-1]] = value
+
+    with pytest.raises(ValueError, match=message):
+        shipped.parse(broken)
+
+
+def test_rule_lookup_ignores_letter_case() -> None:
+    constants = shipped.load()
+
+    rule, _ = lookup_rule("bet365", "Premier_League", "Shots", constants.rules)
+
+    assert rule is Rule.CARRY_OVER_MUST_START

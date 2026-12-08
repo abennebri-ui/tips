@@ -137,14 +137,10 @@ def player_block(max_season: int) -> dict[str, Any]:
 
 def minutes_block(max_season: int) -> dict[str, Any]:
     fit = minutes_tables.measure(max_season)
-    bench = {
-        position: {**row, "p_appear": ASSUMPTIONS["p_appear_if_benched"]["value"]}
-        for position, row in fit.bench.items()
-    }
     return {
         "finish_shrink_k": fit.finish_shrink_k,
         "starter": fit.starter,
-        "bench": bench,
+        "bench": fit.bench,  # the chance of coming on is the stated assumption until measured
         "security": "secure",
         "source": PLAYER_SOURCE,
         "sample": f"{fit.starts} starts, {fit.sub_appearances} sub appearances, {fit.seasons}",

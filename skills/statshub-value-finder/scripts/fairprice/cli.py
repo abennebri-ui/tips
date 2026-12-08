@@ -15,21 +15,42 @@ import sys
 from collections.abc import Sequence
 from typing import Any, TextIO
 
+from fairprice import constants as constants_module
 from fairprice.constants import load
 from fairprice.price import price_match
+
+# Anything a malformed request or constants file can raise. ArithmeticError
+# covers overflow and division by zero; OSError covers an unreadable file.
+EXPECTED_ERRORS = (
+    ValueError,
+    KeyError,
+    TypeError,
+    AttributeError,
+    IndexError,
+    ArithmeticError,
+    MemoryError,
+    OSError,
+)
+
+__all__ = ["constants_module", "load", "main", "run"]
+
+
+def _failure(message: str) -> tuple[dict[str, Any], int]:
+    return {"ok": False, "data": None, "error": message}, 1
 
 
 def run(text: str) -> tuple[dict[str, Any], int]:
     """Price the request in ``text``; returns the reply and the exit status."""
     try:
         request = json.loads(text)
-        if not isinstance(request, dict):
-            raise ValueError("the request must be a JSON object")
-        return {"ok": True, "data": price_match(request, load()), "error": None}, 0
     except json.JSONDecodeError as error:
-        return {"ok": False, "data": None, "error": f"input is not valid JSON: {error}"}, 1
-    except (ValueError, KeyError, TypeError, FileNotFoundError) as error:
-        return {"ok": False, "data": None, "error": f"{type(error).__name__}: {error}"}, 1
+        return _failure(f"input is not valid JSON: {error}")
+    if not isinstance(request, dict):
+        return _failure("ValueError: the request must be a JSON object")
+    try:
+        return {"ok": True, "data": price_match(request, load()), "error": None}, 0
+    except EXPECTED_ERRORS as error:
+        return _failure(f"{type(error).__name__}: {error}")
 
 
 def main(

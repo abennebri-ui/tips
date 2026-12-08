@@ -16,13 +16,13 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from enum import StrEnum
+from enum import Enum
 
 from fairprice.counts import Pmf, convolve, mix, pmf
 from fairprice.minutes import FULL_MATCH, MinutesDist
 
 
-class Rule(StrEnum):
+class Rule(str, Enum):  # noqa: UP042 - StrEnum needs Python 3.11; the skill runs on 3.10
     MUST_START = "must_start"
     ANY_PART = "any_part"
     CARRY_OVER_MUST_START = "carry_over_must_start"
@@ -116,8 +116,8 @@ def lookup_rule(
     for entry in table:
         if (
             entry.bookmaker.lower() == bookmaker.lower()
-            and entry.competition in ("*", competition)
-            and entry.market in ("*", market)
+            and entry.competition.lower() in ("*", competition.lower())
+            and entry.market.lower() in ("*", market.lower())
         ):
             return entry.rule, entry.source
     raise ValueError(

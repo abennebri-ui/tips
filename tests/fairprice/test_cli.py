@@ -74,3 +74,36 @@ def test_runs_as_a_module_from_the_skill_folder() -> None:
 
     assert result.returncode == 0, result.stderr
     assert json.loads(result.stdout)["ok"] is True
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "edit",
+    [
+        lambda r: r["teams"]["home"].update(history=None),
+        lambda r: r.update(players=["x"]),
+        lambda r: r["players"][0].update(starts=float("inf")),
+        lambda r: r.update(bookmakers=[1]),
+        lambda r: r["teams"]["home"]["league_avg"].update(shots=1e12),
+    ],
+)
+def test_no_malformed_request_escapes_as_an_exception(edit) -> None:
+    request = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    edit(request)
+
+    reply, status = cli.run(json.dumps(request))
+
+    assert status == 1
+    assert reply["ok"] is False and reply["error"]
+
+
+@pytest.mark.unit
+def test_a_broken_constants_file_is_named_as_such(tmp_path, monkeypatch) -> None:
+    broken = tmp_path / "constants.json"
+    broken.write_text("{not json", encoding="utf-8")
+    monkeypatch.setattr(cli, "load", lambda: cli.constants_module.load(broken))
+
+    reply, status = cli.run(FIXTURE.read_text(encoding="utf-8"))
+
+    assert status == 1
+    assert "constants file" in reply["error"]

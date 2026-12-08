@@ -19,6 +19,7 @@ POISSON_BAND_LOW = 0.98
 POISSON_BAND_HIGH = 1.02
 TAIL_MASS = 1e-10
 MIN_SUPPORT = 12
+MAX_MEAN = 200.0  # far above any football count; stops a mistyped input filling memory
 
 
 def _support_size(mean: float, dispersion: float) -> int:
@@ -30,6 +31,8 @@ def pmf(mean: float, dispersion: float) -> Pmf:
     """Probability of each count 0, 1, 2, ... for the given mean and dispersion."""
     if not math.isfinite(mean) or mean < 0:
         raise ValueError(f"mean must be a finite number of zero or more, got {mean!r}")
+    if mean > MAX_MEAN:
+        raise ValueError(f"mean {mean!r} is above {MAX_MEAN:g}; check the inputs")
     if not math.isfinite(dispersion) or dispersion <= 0:
         raise ValueError(f"dispersion must be a positive number, got {dispersion!r}")
     values = np.arange(_support_size(mean, dispersion))
@@ -39,7 +42,6 @@ def pmf(mean: float, dispersion: float) -> Pmf:
         return out
     if dispersion < POISSON_BAND_LOW:
         trials = max(1, int(math.ceil(mean / (1.0 - dispersion))))
-        trials = max(trials, int(math.ceil(mean)) + 1)
         raw = binom.pmf(values, trials, mean / trials)
     elif dispersion <= POISSON_BAND_HIGH:
         raw = poisson.pmf(values, mean)

@@ -21,6 +21,7 @@ from fairprice.minutes import FULL_MATCH, MinutesDist, bench_minutes, starter_mi
 from fairprice.player_mean import PlayerMatch, PlayerRate, match_factor, player_rate
 from fairprice.positions import position_group
 from fairprice.rates import shrink_ratio
+from fairprice.request import flag, half_line, mapping, need, number, rows, whole
 from fairprice.settlement import Rule, any_part, carry_over, lookup_rule, must_start
 from fairprice.team_mean import History, TeamMatch, TeamMean, TeamSummary, team_mean
 
@@ -33,15 +34,13 @@ DEFAULT_LINES = (0.5, 1.5, 2.5)
 SEASON_RATIO_SHRINK_K = 10.0
 DEFAULT_BOOKMAKERS = ("Bet365", "Sky Bet", "Paddy Power")
 VOID_IF_BENCHED = "void: he does not start"
+ASSUMES_START = "priced as if he starts; void if he does not start"
+MAX_LEAGUE_AVG = 100.0  # per team per match; far above any real football stat
+MAX_MINUTES = 150.0
+JUDGEMENT_RANGE = (0.5, 2.0)
 
 LinePrices = dict[str, dict[str, float | None]]
 TeamMeans = Mapping[str, Mapping[str, TeamMean]]
-
-
-def _need(block: Mapping[str, Any], key: str, where: str) -> Any:
-    if key not in block or block[key] is None:
-        raise ValueError(f"missing '{key}' in {where}")
-    return block[key]
 
 
 def _other(side: str) -> str:
@@ -53,11 +52,12 @@ def _round(value: float) -> float:
 
 
 def _odds(request: Mapping[str, Any]) -> dict[str, MatchOdds] | None:
-    raw = request.get("odds")
-    if not raw:
+    if not request.get("odds"):
         return None
+    raw = mapping(request["odds"], "odds")
     home, draw, away, over, under = (
-        float(_need(raw, key, "odds")) for key in ("home", "draw", "away", "over25", "under25")
+        number(need(raw, key, "odds"), f"odds.{key}", minimum=1.0)
+        for key in ("home", "draw", "away", "over25", "under25")
     )
     return {
         "home": match_odds(home, draw, away, over, under, for_home=True),
@@ -68,39 +68,51 @@ def _odds(request: Mapping[str, Any]) -> dict[str, MatchOdds] | None:
 def _team_history(raw: Any, where: str) -> History:
     """Match rows, newest first; or averages over the team's last few matches."""
     if isinstance(raw, Mapping):
-        matches = int(_need(raw, "matches", where))
+        matches = whole(need(raw, "matches", where), f"{where}.matches")
         return TeamSummary(
-            float(_need(raw, "made_per_match", where)),
-            float(_need(raw, "conceded_per_match", where)),
+            number(need(raw, "made_per_match", where), f"{where}.made_per_match"),
+            number(need(raw, "conceded_per_match", where), f"{where}.conceded_per_match"),
             matches,
-            int(raw.get("home_matches", matches // 2)),
+            whole(raw.get("home_matches", matches // 2), f"{where}.home_matches"),
         )
-    try:
-        return [TeamMatch(float(made), float(lost), bool(home)) for made, lost, home in raw]
-    except (TypeError, ValueError) as error:
-        raise ValueError(
-            f"{where} must be rows of [made, conceded, at_home], newest first, or "
-            "{made_per_match, conceded_per_match, matches, home_matches}"
-        ) from error
+    shape = (
+        f"{where} must be rows of [made, conceded, at_home], newest first, or "
+        "{made_per_match, conceded_per_match, matches, home_matches}"
+    )
+    history = []
+    for row in rows(raw, shape):
+        if len(rows(row, shape)) != 3:
+            raise ValueError(shape)
+        made, lost, home = row
+        history.append(TeamMatch(number(made, shape), number(lost, shape), flag(home, shape)))
+    return history
+
+
+def _team_block(request: Mapping[str, Any], side: str) -> Mapping[str, Any]:
+    teams = mapping(need(request, "teams", "the request"), "teams")
+    return mapping(need(teams, side, "teams"), f"teams.{side}")
+
+
+def _stat_history(team: Mapping[str, Any], stat: str, where: str) -> History:
+    histories = mapping(team.get("history", {}), where)
+    return _team_history(histories.get(stat, []), f"{where}.{stat}")
 
 
 def team_means(request: Mapping[str, Any], constants: Constants) -> dict[str, dict[str, TeamMean]]:
     """Expected count per side and stat, for every stat with a league average given."""
-    teams = _need(request, "teams", "the request")
     odds = _odds(request)
     out: dict[str, dict[str, TeamMean]] = {side: {} for side in SIDES}
     for side in SIDES:
-        team, opponent = _need(teams, side, "teams"), _need(teams, _other(side), "teams")
-        for stat, league_avg in team.get("league_avg", {}).items():
+        team, opponent = _team_block(request, side), _team_block(request, _other(side))
+        averages = mapping(team.get("league_avg", {}), f"teams.{side}.league_avg")
+        for stat, league_avg in averages.items():
             if stat not in constants.team:
                 raise ValueError(f"unknown team stat {stat!r}; expected {sorted(constants.team)}")
             out[side][stat] = team_mean(
-                float(league_avg),
+                number(league_avg, f"teams.{side}.league_avg.{stat}", 0.01, MAX_LEAGUE_AVG),
                 side == "home",
-                _team_history(team.get("history", {}).get(stat, []), f"teams.{side}.history"),
-                _team_history(
-                    opponent.get("history", {}).get(stat, []), f"teams.{_other(side)}.history"
-                ),
+                _stat_history(team, stat, f"teams.{side}.history"),
+                _stat_history(opponent, stat, f"teams.{_other(side)}.history"),
                 constants.team[stat],
                 odds[side] if odds else None,
             )
@@ -109,9 +121,9 @@ def team_means(request: Mapping[str, Any], constants: Constants) -> dict[str, di
 
 def _line_prices(dist: Pmf, lines: Sequence[float]) -> LinePrices:
     prices: LinePrices = {}
-    for line in lines:
-        chance = p_over(dist, float(line))
-        prices[str(float(line))] = {
+    for line in (half_line(value, "lines") for value in rows(lines, "lines")):
+        chance = p_over(dist, line)
+        prices[str(line)] = {
             "p_over": _round(chance),
             "fair_over": _round(fair_odds(chance)) if chance > 0 else None,
             "fair_under": _round(fair_odds(1 - chance)) if chance < 1 else None,
@@ -124,7 +136,12 @@ def _team_output(
 ) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for side in SIDES:
-        lines = request["teams"][side].get("lines", {})
+        lines = mapping(_team_block(request, side).get("lines", {}), f"teams.{side}.lines")
+        unpriced = sorted(set(lines) - set(means[side]))
+        if unpriced:
+            raise ValueError(
+                f"teams.{side}.lines asks for {unpriced} but no league_avg was given for them"
+            )
         out[side] = {}
         for stat, result in means[side].items():
             dispersion = constants.team[stat].dispersion
@@ -149,12 +166,14 @@ def _factor(
     """How far this match lifts or lowers the player's rate, and any warnings."""
     driver = constants.drivers.get(stat)
     if driver is None:
-        season = request["teams"][_other(side)].get("opponent_ratios", {}).get(stat)
-        if not season:
+        where = f"teams.{_other(side)}.opponent_ratios"
+        season = mapping(_team_block(request, _other(side)).get("opponent_ratios", {}), where)
+        if not season.get(stat):
             return 1.0, [f"no opponent figure for {stat}; no match adjustment applied"]
+        figure = mapping(season[stat], f"{where}.{stat}")
         shrunk = shrink_ratio(
-            float(_need(season, "ratio", "opponent_ratios")),
-            float(_need(season, "matches", "opponent_ratios")),
+            number(need(figure, "ratio", where), f"{where}.{stat}.ratio"),
+            number(need(figure, "matches", where), f"{where}.{stat}.matches"),
             SEASON_RATIO_SHRINK_K,
         )
         return match_factor(opponent_ratio=shrunk), []
@@ -166,13 +185,32 @@ def _factor(
     return match_factor(odds_multiplier=raw), warnings
 
 
-def _history(rows: Sequence[Sequence[Any]], where: str) -> list[PlayerMatch]:
-    try:
-        return [PlayerMatch(float(m), float(c), bool(started)) for m, c, started in rows]
-    except (TypeError, ValueError) as error:
-        raise ValueError(
-            f"{where} must be rows of [minutes, count, started], newest first"
-        ) from error
+def _history(raw: Any, where: str) -> list[PlayerMatch]:
+    shape = f"{where} must be rows of [minutes, count, started], newest first"
+    history = []
+    for row in rows(raw, shape):
+        if len(rows(row, shape)) != 3:
+            raise ValueError(shape)
+        minutes, count, started = row
+        history.append(
+            PlayerMatch(
+                number(minutes, shape, maximum=MAX_MINUTES),
+                number(count, shape),
+                flag(started, shape),
+            )
+        )
+    return history
+
+
+def _last_season(block: Mapping[str, Any], where: str) -> tuple[float, float]:
+    """Last season's minutes and count; zeros when not given."""
+    if not block.get("last_season"):
+        return 0.0, 0.0
+    last = mapping(block["last_season"], f"{where}.last_season")
+    return (
+        number(last.get("minutes", 0.0), f"{where}.last_season.minutes"),
+        number(last.get("count", 0.0), f"{where}.last_season.count"),
+    )
 
 
 @dataclass(frozen=True)
@@ -200,18 +238,19 @@ def _pricing(
     constants: Constants,
 ) -> _Pricing:
     stat_constants = constants.player[stat]
-    position = position_group(str(_need(player, "position", "a player")))
-    last = block.get("last_season") or {}
+    where = f"{player.get('name')}.{stat}"
+    position = position_group(str(need(player, "position", "a player")))
+    last_minutes, last_count = _last_season(block, where)
     rate = player_rate(
         position,
-        _history(block.get("history", []), f"{player.get('name')}.{stat}.history"),
+        _history(block.get("history", []), f"{where}.history"),
         stat_constants,
-        float(last.get("minutes", 0.0)),
-        float(last.get("count", 0.0)),
-        bool(player.get("penalty_taker", False)),
+        last_minutes,
+        last_count,
+        flag(player.get("penalty_taker", False), f"{where}.penalty_taker"),
     )
     per90 = rate.per90 * factor
-    named = (player.get("replacement") or {}).get(stat)
+    named = mapping(player.get("replacement") or {}, f"{where}.replacement").get(stat)
     table_rate = stat_constants.replacement_per90.get(position, 0.0) * factor
     p_appear, bench_dist = bench_minutes(position, constants.minutes)
     return _Pricing(
@@ -220,14 +259,16 @@ def _pricing(
         factor=factor,
         per90=per90,
         bench_per90=per90 * stat_constants.sub_multiplier.get(position, 1.0),
-        replacement_per90=float(named) if named is not None else table_rate,
+        replacement_per90=(
+            number(named, f"{where}.replacement") if named is not None else table_rate
+        ),
         named_replacement=named is not None,
         dispersion=stat_constants.dispersion,
         minutes=starter_minutes(
             position,
             constants.minutes,
-            int(player.get("starts", 0)),
-            int(player.get("full_matches", 0)),
+            whole(player.get("starts", 0), f"{where}.starts"),
+            whole(player.get("full_matches", 0), f"{where}.full_matches"),
         ),
         p_appear=p_appear,
         bench_dist=bench_dist,
@@ -291,14 +332,15 @@ def _card_level(request: Mapping[str, Any], constants: Constants) -> tuple[float
     league = request.get("league_cards_per_game")
     if league is None:
         return 1.0, ["no league card level given; reference level assumed"]
-    level = float(league) / constants.cards.reference_cards_per_game
-    referee = request.get("referee")
-    if not referee:
+    league = number(league, "league_cards_per_game", minimum=0.1)
+    level = league / constants.cards.reference_cards_per_game
+    if not request.get("referee"):
         return level, ["no referee given; league card level only"]
+    referee = mapping(request["referee"], "referee")
     factor = referee_factor(
-        float(_need(referee, "cards_per_game", "referee")),
-        float(_need(referee, "games", "referee")),
-        float(league),
+        number(need(referee, "cards_per_game", "referee"), "referee.cards_per_game"),
+        number(need(referee, "games", "referee"), "referee.games"),
+        league,
         constants.cards.referee_shrink_k,
     )
     return level * factor, []
@@ -319,27 +361,82 @@ def _card(
     return _by_status(rule, status, p_start, _yes_no(started), _yes_no(bench), pricing.p_appear)
 
 
+def _bookmakers(request: Mapping[str, Any]) -> Sequence[str]:
+    names = rows(request.get("bookmakers", DEFAULT_BOOKMAKERS), "bookmakers")
+    if not names or not all(isinstance(name, str) and name for name in names):
+        raise ValueError("bookmakers must be a list of at least one bookmaker name")
+    return names
+
+
 def _rules_for(
     player: Mapping[str, Any], stat: str, request: Mapping[str, Any], constants: Constants
 ) -> dict[str, dict[str, str]]:
-    competition = str(_need(request, "competition", "the request"))
-    overrides = player.get("rules", {})
+    competition = str(need(request, "competition", "the request"))
+    overrides = mapping(player.get("rules", {}), f"{player.get('name')}.rules")
     out = {}
-    for bookmaker in request.get("bookmakers", DEFAULT_BOOKMAKERS):
-        override = overrides.get(bookmaker, {}).get(stat)
+    for bookmaker in _bookmakers(request):
+        override = mapping(overrides.get(bookmaker, {}), f"rules.{bookmaker}").get(stat)
         rule, source = lookup_rule(bookmaker, competition, stat, constants.rules, override)
         out[bookmaker] = {"rule": rule.value, "rule_source": source}
     return out
 
 
 def _status(player: Mapping[str, Any]) -> tuple[str, str, float]:
-    side = str(_need(player, "team", "a player"))
+    side = str(need(player, "team", "a player"))
     status = str(player.get("status", "starter"))
     if side not in SIDES or status not in STATUSES:
         raise ValueError(f"player team must be one of {SIDES} and status one of {STATUSES}")
     if status != "unconfirmed":
         return side, status, 1.0
-    return side, status, float(_need(player, "p_start", "an unconfirmed player"))
+    p_start = number(need(player, "p_start", "an unconfirmed player"), "p_start", maximum=1.0)
+    return side, status, p_start
+
+
+def _match_factor(
+    block: Mapping[str, Any],
+    stat: str,
+    side: str,
+    request: Mapping[str, Any],
+    means: TeamMeans,
+    constants: Constants,
+) -> tuple[float, list[str]]:
+    """The measured match factor, then the optional judgement on top of it."""
+    factor, warnings = _factor(stat, side, request, means, constants)
+    judgement = number(block.get("mechanism_factor", 1.0), "mechanism_factor", *JUDGEMENT_RANGE)
+    if judgement == 1.0:
+        return factor, warnings
+    judged = match_factor(odds_multiplier=factor, opponent_ratio=judgement)
+    note = f"mechanism factor {judgement} asked for (untested judgement); match factor {judged:.3f}"
+    return judged, [*warnings, note]
+
+
+def _prices_by_rule(
+    pricing: _Pricing,
+    rules: Sequence[Rule],
+    status: str,
+    p_start: float,
+    lines: Any,
+    card_level: float | None,
+    constants: Constants,
+) -> dict[str, LinePrices | str]:
+    prices: dict[str, LinePrices | str] = {}
+    for rule in rules:
+        dist = (
+            _count(pricing, rule, status, p_start)
+            if card_level is None
+            else _card(pricing, rule, status, p_start, card_level, constants)
+        )
+        prices[rule.value] = VOID_IF_BENCHED if dist is None else _line_prices(dist, lines)
+    return prices
+
+
+def _rule_warnings(pricing: _Pricing, rules: Sequence[Rule], status: str) -> list[str]:
+    warnings = []
+    if not pricing.named_replacement and any(rule.carries_over for rule in rules):
+        warnings.append("replacement unknown; position-average substitute rate used")
+    if status == "unconfirmed" and any(rule.needs_start for rule in rules):
+        warnings.append(f"must-start rules: {ASSUMES_START}")
+    return warnings
 
 
 def _price_stat(
@@ -356,27 +453,15 @@ def _price_stat(
         raise ValueError(
             f"unknown player stat {stat!r}; expected card or {sorted(constants.player)}"
         )
-    block = player["stats"][stat] or {}
-    source = player["stats"].get(CARD_RATE_STAT) or block if is_card else block
-    factor, warnings = _factor(rate_stat, side, request, means, constants)
-    judgement = float(block.get("mechanism_factor", 1.0))
-    if judgement != 1.0:
-        factor = match_factor(odds_multiplier=factor, opponent_ratio=judgement)
-        warnings = [*warnings, f"mechanism factor {judgement} applied; untested judgement"]
+    stats = player["stats"]
+    block = mapping(stats[stat] or {}, f"{player.get('name')}.{stat}")
+    source = mapping(stats.get(CARD_RATE_STAT) or block, "fouls") if is_card else block
+    factor, warnings = _match_factor(block, rate_stat, side, request, means, constants)
     pricing = _pricing(player, rate_stat, source, factor, constants)
     by_bookmaker = _rules_for(player, stat, request, constants)
-    level, level_warnings = _card_level(request, constants) if is_card else (1.0, [])
+    rules = sorted({Rule(entry["rule"]) for entry in by_bookmaker.values()})
+    level, level_warnings = _card_level(request, constants) if is_card else (None, [])
     lines = CARD_LINES if is_card else block.get("lines", DEFAULT_LINES)
-    prices: dict[str, LinePrices | str] = {}
-    for rule in sorted({Rule(entry["rule"]) for entry in by_bookmaker.values()}):
-        dist = (
-            _card(pricing, rule, status, p_start, level, constants)
-            if is_card
-            else _count(pricing, rule, status, p_start)
-        )
-        prices[rule.value] = VOID_IF_BENCHED if dist is None else _line_prices(dist, lines)
-    if not pricing.named_replacement and any(Rule(name).carries_over for name in prices):
-        warnings = [*warnings, "replacement unknown; position-average substitute rate used"]
     return {
         "per90": _round(pricing.rate.per90),
         "own_per90": _round(pricing.rate.own_per90),
@@ -386,28 +471,29 @@ def _price_stat(
         "mean_minutes_if_starts": _round(pricing.minutes.mean),
         "chance_of_finishing": _round(pricing.minutes.p_full),
         "security": constants.cards.security if is_card else constants.player[stat].security,
-        "prices": prices,
+        "prices": _prices_by_rule(pricing, rules, status, p_start, lines, level, constants),
         "by_bookmaker": by_bookmaker,
-        "warnings": [*warnings, *level_warnings],
+        "warnings": [*warnings, *_rule_warnings(pricing, rules, status), *level_warnings],
+    }
+
+
+def _player_output(
+    player: Any, request: Mapping[str, Any], means: TeamMeans, constants: Constants
+) -> dict[str, Any]:
+    player = mapping(player, "each player")
+    stats = mapping(need(player, "stats", f"player {player.get('name')!r}"), "a player's stats")
+    return {
+        "name": player.get("name"),
+        "team": player.get("team"),
+        "status": player.get("status", "starter"),
+        "stats": {stat: _price_stat(player, stat, request, means, constants) for stat in stats},
     }
 
 
 def price_match(request: Mapping[str, Any], constants: Constants) -> dict[str, Any]:
     """Fair prices for every team line and player line asked for in one match."""
     means = team_means(request, constants)
-    players = []
-    for player in request.get("players", []):
-        stats = _need(player, "stats", f"player {player.get('name')!r}")
-        players.append(
-            {
-                "name": player.get("name"),
-                "team": player.get("team"),
-                "status": player.get("status", "starter"),
-                "stats": {
-                    stat: _price_stat(player, stat, request, means, constants) for stat in stats
-                },
-            }
-        )
+    players = rows(request.get("players", []), "players")
     return {
         "constants_version": constants.version,
         "constants_generated": constants.generated,
@@ -416,5 +502,5 @@ def price_match(request: Mapping[str, Any], constants: Constants) -> dict[str, A
             "p_appear_if_benched": constants.assumptions.p_appear_if_benched,
         },
         "teams": _team_output(request, means, constants),
-        "players": players,
+        "players": [_player_output(player, request, means, constants) for player in players],
     }

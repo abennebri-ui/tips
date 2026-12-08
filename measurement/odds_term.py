@@ -108,9 +108,20 @@ def _predict(frame: pd.DataFrame, base: np.ndarray, params: np.ndarray) -> np.nd
     return np.asarray(frame["lm"].to_numpy() * np.exp(_design(frame, base) @ params), dtype=float)
 
 
-def prepare(table: pd.DataFrame, stat: str, venue: tuple[float, float]) -> pd.DataFrame:
-    """Attach league mean, venue factor and both sides' prior ratios to each row."""
-    ratios = team_prior_ratios(table, stat, venue[0], venue[1], HALF_LIFE[stat])
+def prepare(
+    table: pd.DataFrame,
+    stat: str,
+    venue: tuple[float, float],
+    half_life: float | None = None,
+    window: int = 50,
+) -> pd.DataFrame:
+    """Attach league mean, venue factor and both sides' prior ratios to each row.
+
+    The half-life defaults to the stat's own; a very long one with a short
+    window gives the flat average over a team's last few matches.
+    """
+    weight = HALF_LIFE[stat] if half_life is None else half_life
+    ratios = team_prior_ratios(table, stat, venue[0], venue[1], weight, window)
     frame = pd.concat([table, ratios], axis=1)
     frame["lm"] = frame.groupby(["lg", "season"])[stat].transform("mean")
     frame["venue"] = np.where(frame["home"] == 1, venue[0], venue[1])

@@ -249,3 +249,77 @@ def test_bad_requests_are_refused_with_a_clear_message(
 
     with pytest.raises(ValueError, match=message):
         price_match(request_data, constants)
+
+
+@pytest.mark.parametrize(
+    ("path", "value", "message"),
+    [
+        (("teams", "home", "history"), None, "teams.home.history"),
+        (("teams", "home", "league_avg"), [1], "league_avg"),
+        (("teams", "home", "league_avg", "shots"), "12", "league_avg"),
+        (("teams", "home", "league_avg", "shots"), 1e12, "league_avg"),
+        (("players",), ["x"], "player"),
+        (("players", 0, "rules"), "x", "rules"),
+        (("players", 0, "starts"), float("inf"), "starts"),
+        (("players", 0, "stats", "shots", "last_season"), "x", "last_season"),
+        (("players", 0, "stats", "shots", "lines"), [2], "end in .5"),
+        (("players", 0, "stats", "shots", "mechanism_factor"), 3, "mechanism_factor"),
+        (("bookmakers",), [], "bookmakers"),
+        (("bookmakers",), "Bet365", "bookmakers"),
+        (("bookmakers",), [1], "bookmakers"),
+        (("teams", "home", "lines"), {"foo": [1.5]}, "foo"),
+    ],
+)
+def test_malformed_requests_are_refused_with_a_reason(
+    request_data, constants, path, value, message
+) -> None:
+    target = request_data
+    for key in path[:-1]:
+        target = target[key]
+    target[path[-1]] = value
+
+    with pytest.raises(ValueError, match=message):
+        price_match(request_data, constants)
+
+
+def test_history_flag_must_be_a_real_true_or_false(request_data, constants) -> None:
+    request_data["players"][0]["stats"]["shots"]["history"][0][2] = "false"
+
+    with pytest.raises(ValueError, match="true or false"):
+        price_match(request_data, constants)
+
+
+def test_history_minutes_must_be_finite(request_data, constants) -> None:
+    request_data["players"][0]["stats"]["shots"]["history"][0][0] = float("nan")
+
+    with pytest.raises(ValueError, match="history"):
+        price_match(request_data, constants)
+
+
+def test_p_start_is_checked_under_every_rule(request_data, constants) -> None:
+    player = request_data["players"][0]
+    player.update(status="unconfirmed", p_start=5)
+    player["rules"] = {
+        book: {"shots": "must_start", "sot": "must_start"}
+        for book in ("Bet365", "Sky Bet", "Paddy Power")
+    }
+
+    with pytest.raises(ValueError, match="p_start"):
+        price_match(request_data, constants)
+
+
+def test_unconfirmed_must_start_price_says_it_assumes_he_starts(request_data, constants) -> None:
+    player = request_data["players"][0]
+    player.update(status="unconfirmed", p_start=0.7)
+
+    reply = price_match(request_data, constants)
+
+    shots = _player(reply, player["name"])["stats"]["shots"]
+    assert any("void if he does not start" in warning for warning in shots["warnings"])
+
+
+def test_bench_chance_reported_is_the_one_priced(request_data, constants) -> None:
+    reply = price_match(request_data, constants)
+
+    reported = reply["assumptions"]["p_appear_if_benched"]
+    assert all(row.p_appear == reported for row in constants.minutes.bench.values())
