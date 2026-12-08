@@ -126,6 +126,17 @@ def test_build_writes_a_heading_for_every_section() -> None:
     assert "### Verdict by stat and league tier (new prices)" in text
 
 
+def test_trust_marks_give_one_verdict_per_stat_and_kind_or_tier() -> None:
+    players = pd.concat([_rows("new", 0.5, 0.5), _rows("v4", 0.4, 0.5)])
+    teams = _rows("new", 0.5, 0.75, matches=400).assign(tier="Championship")
+
+    marks = report.trust_marks(players, teams)
+
+    assert marks["player"]["premier_league"] == {"shots": {"starter": score.TRUST}}
+    assert marks["team"] == {"Championship": {"shots": score.DO_NOT_TRUST}}
+    assert "two points" in marks["pass_mark"]
+
+
 def _bets(matches: int = 40, per_match: int = 12) -> pd.DataFrame:
     rng = np.random.default_rng(11)
     size = matches * per_match

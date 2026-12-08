@@ -92,6 +92,12 @@ def test_shipped_settlement_table(
     assert source
 
 
+def test_backtest_verdicts_in_the_file_do_not_disturb_loading(raw: dict) -> None:
+    marked = {**raw, "backtest": {"pass_mark": "x", "player": {}, "team": {}}}
+
+    assert shipped.parse(marked) == shipped.parse(raw)
+
+
 def test_missing_key_is_refused(raw: dict) -> None:
     broken = copy.deepcopy(raw)
     del broken["team"]["shots"]["dispersion"]

@@ -10,6 +10,7 @@ Run:  python -m backtest.report [--players FILE] [--teams FILE] [--out FILE]
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 from pathlib import Path
 
@@ -25,6 +26,7 @@ LOG = logging.getLogger("backtest.report")
 
 RESULTS = Path("backtest/results")
 DEFAULT_OUT = Path("reports/backtest/tables.md")
+DEFAULT_TRUST = Path("reports/backtest/trust.json")
 NEW = "new"
 LINE_KEY = ["match_id", "player", "stat", "kind", "line"]
 SUMMARY_COLUMNS = ["n", "matches", "predicted", "observed", "gap", "se", "log_loss"]
@@ -34,6 +36,11 @@ THREE_DECIMALS = ("log_loss", "brier")
 WORST_BIN = "largest miss in a bin holding a tenth of the lines"
 
 PRICE_SEASON = 2027
+COMPETITION = join.COMPETITION
+PASS_MARK = (
+    "ten bins by fair chance; a bin passes within two points (2,100 lines or more) or two "
+    "standard errors; do not trust if a bin with a tenth of the lines misses by over three points"
+)
 POINTS = score.POINTS
 MATCHES_A_WEEK = 10
 MARGIN_COLUMNS = ["n", "matches", "implied", "observed", "margin", "se"]
@@ -152,6 +159,25 @@ def team_sections(table: pd.DataFrame) -> list[Section]:
         ),
         ("Verdict by stat and league tier (new prices)", _verdicts(new, ["stat", "tier"])),
     ]
+
+
+def _nested(verdicts: pd.DataFrame, outer: str, inner: str) -> dict[str, dict[str, str]]:
+    out: dict[str, dict[str, str]] = {}
+    for row in verdicts.itertuples(index=False):
+        out.setdefault(getattr(row, outer), {})[getattr(row, inner)] = row.verdict
+    return out
+
+
+def trust_marks(players: pd.DataFrame, teams: pd.DataFrame) -> dict[str, object]:
+    """The verdicts alone, in the shape stored beside the constants."""
+    new = players[players["model"] == NEW]
+    by_kind = _verdicts(new.assign(bet=_kind_of_bet(new)), ["stat", "bet"])
+    by_tier = _verdicts(teams[teams["model"] == NEW], ["stat", "tier"])
+    return {
+        "pass_mark": PASS_MARK,
+        "player": {COMPETITION: _nested(by_kind, "stat", "bet")},
+        "team": _nested(by_tier, "tier", "stat"),
+    }
 
 
 def _forecasts(lines: pd.DataFrame, assumed_margin: float) -> pd.DataFrame:
@@ -295,15 +321,18 @@ def main() -> None:
     parser.add_argument("--priced-with", type=Path, default=RESULTS / "players_shipped.pkl")
     parser.add_argument("--fpl", type=Path, default=Path("data/fplci"))
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--trust", type=Path, default=DEFAULT_TRUST)
     args = parser.parse_args()
     bets, assumed = None, 0.0
     if args.prices is not None:
         bets = load_bets(args.prices, args.priced_with, args.fpl)
         assumed = shipped.load().assumptions.one_sided_margin
-    text = build(pd.read_pickle(args.players), pd.read_pickle(args.teams), bets, assumed)
+    players, teams = pd.read_pickle(args.players), pd.read_pickle(args.teams)
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(text + "\n", encoding="utf-8")
-    LOG.info("wrote %s", args.out)
+    args.out.write_text(build(players, teams, bets, assumed) + "\n", encoding="utf-8")
+    marks = json.dumps(trust_marks(players, teams), indent=1)
+    args.trust.write_text(marks + "\n", encoding="utf-8")
+    LOG.info("wrote %s and %s", args.out, args.trust)
 
 
 if __name__ == "__main__":

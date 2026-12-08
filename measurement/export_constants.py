@@ -6,6 +6,7 @@ security mark. Values that no data in hand could measure are written under
 
 Run:  python -m measurement.export_constants [--max-team-season 2025]
           [--max-player-season 2026] [--generated 2026-12-08] [--out PATH]
+          [--trust reports/backtest/trust.json]   (verdicts from the backtest, if run)
 """
 
 from __future__ import annotations
@@ -23,6 +24,8 @@ from measurement import card_by_fouls, minutes_tables, odds_term, player_rates
 LOG = logging.getLogger("measurement.export_constants")
 
 DEFAULT_OUT = shipped.DEFAULT_PATH
+DEFAULT_TRUST = Path("reports/backtest/trust.json")
+TRUST_BLOCKS = ("pass_mark", "player", "team")
 VERSION = "5.0-draft"
 TEAM_SOURCE = "football-data.co.uk mirror (xgabora/Club-Football-Match-Data-2000-2025), six leagues"
 PLAYER_SOURCE = "FBref match logs (JaseZiv/worldfootballR_data), top five leagues"
@@ -178,6 +181,17 @@ def build(max_team_season: int, max_player_season: int, generated: str) -> dict[
     }
 
 
+def read_trust(path: Path) -> dict[str, Any] | None:
+    """The backtest's verdicts per stat, or None if the backtest has not been run."""
+    if not path.exists():
+        return None
+    marks: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    missing = [block for block in TRUST_BLOCKS if block not in marks]
+    if missing:
+        raise ValueError(f"trust file {path} is missing {missing}")
+    return marks
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -185,8 +199,12 @@ def main() -> None:
     parser.add_argument("--max-player-season", type=int, default=2026)
     parser.add_argument("--generated", required=True, help="date stamp, YYYY-MM-DD")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--trust", type=Path, default=DEFAULT_TRUST)
     args = parser.parse_args()
     raw = build(args.max_team_season, args.max_player_season, args.generated)
+    marks = read_trust(args.trust)
+    if marks is not None:
+        raw = {**raw, "backtest": marks}
     shipped.parse(raw)  # fail here, not at pricing time, if anything is missing or implausible
     args.out.write_text(json.dumps(raw, indent=1) + "\n", encoding="utf-8")
     LOG.info("wrote %s", args.out)
