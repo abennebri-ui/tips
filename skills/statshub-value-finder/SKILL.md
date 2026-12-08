@@ -25,20 +25,25 @@ Adam needs 5-10 minutes to place a bet: every pick is "bet at X or better", neve
 
 ### 2. Price hygiene (before believing any gap)
 - Only prices with age <= 2 h. Older = stale, ignore. `checkBet` and `getOutliers` can lag a book's screen: before quoting a price, run `getMatchOdds` with movement true (movementMarket = the stat, playerId, selection over, line) and use `nowOnScreen` when it differs from `current`.
-- Compare like with like. Settlement differs: some books void non-starters (historically bet365, William Hill, Coral), others stand once he plays; sub promos (bet365 Super Sub / Sub On Play On in the Big 5, Sky Bet Super Sub, Betfair Safe Sub, BoyleSports Sub Swap, Betfred Sub Switch, WH Impact Sub on selected games). Use `checkBet` `superSub` for the book in question. Price Super Sub books with the super-sub figures, others with his own starts.
+- Compare like with like. Settlement differs by book, competition and market on two points: whose count it is (his own, or his own plus his replacement's once he goes off: Super Sub at Sky Bet and Paddy Power, the same rule under another name at Bet365) and what happens if he is benched (void unless he starts, or live once he plays at all). That makes four rules: `must_start`, `any_part`, `carry_over_must_start`, `carry_over_any_part`. Coverage as Adam reported it on 8 Dec 2026, held in `constants.json` and applied by the step 8 command: Bet365 carries the count over and voids non-starters in the Premier League (every player stat market) and on shots and shots on target in La Liga, Serie A, Bundesliga and Ligue 1; anywhere else Bet365 is his own count, void unless he starts. Sky Bet carries over and stands once he plays in the top five leagues, and by its own help page also in the Championship, League One, League Two, Champions League, Europa League, Conference League, FA Cup, EFL Cup and Scottish Premiership (which markets was not read); anywhere else his own count, live once he plays. Paddy Power carries over and stands once he plays in the Premier League; anywhere else his own count, live once he plays. The marking on the market itself always wins: when a market shows or lacks the sub marking against this table, pass that rule to the command (`rules`) and say so. `checkBet` `superSub` for the book is a cross-check, not the source. Other books (William Hill, Coral, Betfair, BoyleSports, Betfred) have their own versions: read the market.
 - Stats are Opta-settled at most books: blocked shots count as shots, not as SoT; woodwork is not on target.
 - Outlier gap >= 25% over the average, or a best price >= 10% above the second-best fresh price = rules, lineup or stale price until proven otherwise. Never a pick on its own.
 
-### 3. Team anchor (opponent stats are ALWAYS in the model)
-`getMatchOdds` (1X2, totals, team corners/shots/cards lines if priced) + `getTeamPerformance` (last 10, opponent figures) + `getTeamStatistics` -> expected team shots, shots inside/outside box, corners, cards for each side. Favourites and high totals mean more attacking volume.
+### 3. Team means (opponent stats and match odds are ALWAYS in the model)
+Rules v5 draft, 8 Dec 2026. Five calls per match:
+- `getMatchOdds` matchId, bookmakers [Pinnacle, Bet365]: home / draw / away. Again with markets ["Total Goals"], line 2.5: over / under 2.5. Use Pinnacle when it prices both markets, else Bet365; name the book.
+- `getLeagueTable` stageId, stats [shots, shotsOnTarget, cornersFor, fouls, yellowCards, redCards]: its `averages` are the league's per-team per-match figures. Never a remembered league average.
+- `getTeamPerformance` teamId, stageId, limit 20, once per side: `totals.stats` (made) and `totals.opponentStats` (conceded) averages for shots, shotsOnTarget, corners, fouls, yellowCards, and `byVenue.home.games`. The match rows carry no stats, so the averages over the last 20 league games are the input (measured: a flat last-20 average forecasts almost as well as weighted match rows once match odds are in).
 
-Every team mean (and every player mean that scales off it) must use the opponent's stats. Never price off the team's own average alone, and never use a remembered league average:
-1. `getLeagueTable` stageId with stats [shots, shotsAgainst, cornersFor, cornersAgainst] -> league averages + each side's season for/against per match.
-2. Season model: league avg x venue factor (home 1.08 / away 0.92, an assumption until measured) x shrink(team_for / avg) x shrink(opp_against / avg).
-3. Venue model: `getTeamPerformance` with stageId (league games only) for the team at this venue and the opponent at the opposite venue; base = league avg x venue factor; same two shrunk ratios.
-4. Mean = average of the two models. Shrink n/(n+10) toward 1.
-5. Shrinkage sensitivity (required): reprice at k = 0, 5 and 10. Only a pick if the edge clears the threshold at all three; if it only appears at one k, it is a shrinkage artefact, not value.
-6. Sanity check against the other side's line and the match total from the same book (e.g. home line + away line should be about the match total).
+The step 8 command then computes, per stat:
+- base = league avg x venue factor x the team's shrunk for-ratio x the opponent's shrunk against-ratio (each ratio pulled toward 1 by matches/(matches + k));
+- mean = league avg x e^c x (base / league avg)^w x e^(b_sup x supremacy + b_total x (chance of over 2.5 - 0.5)), where supremacy = win chance - lose chance from the prices with the margin removed.
+Venue factors, k, c, w, b_sup, b_total and the dispersion are measured per stat and live in `constants.json` (shots: home 1.1078 / away 0.9027, k 5, dispersion 1.573; v4 assumed 1.08 / 0.92, k 10 and 1.2). Favourites and high totals mean more attacking volume: that is now a measured term, not a judgement. On 23,122 team-matches from 2021/22 onward it cut the shots forecast error from 1.6219 to 1.5775 (deviance; venue-only 1.9791), and it helped on all five team stats.
+
+Dropped from v4: the venue-split model and the reprice at k = 0, 5 and 10. The shrink constant is measured per stat, so there is one price.
+Kept: sanity-check each mean against the other side's line and the match total from the same book (home line + away line should be about the match total).
+If the command says `used_match_odds: false`, the mean is averages only: price nothing off it unless no book has priced the match, and say so.
+The constants were measured on six leagues' results; other leagues use the same constants with their own league averages, and are unchecked until the outcome test.
 
 ### 4. HOW he gets his numbers (mechanism check, finalists)
 For the last 3-6 candidates, pull his last 10-15 starts: `getMatchDetails` per game with teamId = his side, include ["players","teamStats","extras"], allPlayers true. From each game record: his shots, SoT, minutes, extras (headers, shotsOutsideBox, first-half shots/fouls) and his team's corners, shots, shots inside/outside box, xG, plus the score/game state.
@@ -51,36 +56,58 @@ Then classify his volume:
 - Fouls (not in player rows): `getPlayerStats` statType fouls / foulsWon for history; opponent's fouls style from `getTeamPerformance`; referee via `getReferee` (recentGames 10).
 State the mechanism in one line per pick (e.g. "7 of last 9 shots in games with 6+ corners; opponent concedes 3.1 corners/game -> mean cut 35%").
 
-### 5. Player rate (shrunk)
-rate/90 = (games x player_rate + k x prior)/(games + k); prior = position-group average for his team (or his 40-start rate). k: shots 10, SoT 25, tackles/fouls 25. Never use raw accuracy %. Recent club/position change (`changes`): current-club/position starts only.
+### 5. Player rate (shrunk, measured constants)
+Inputs per finalist:
+- `getPlayerStats` playerId, statType, limit 20, clubOnly true (the default counts starts only). Each match row gives minutes and the count, newest first: these are the `history` rows [minutes, count, true]. A shots call also returns shotsOnTarget and yellowCards, so shots and SoT need one call; fouls, foulsWon and tackles one each.
+- Last season: `getCompetitions` stageId gives `lastSeasonId` (once per league); `getPlayer` playerId, competitionId, seasonId gives minutesPlayed and totalShots / shotsOnTarget / tackles / fouls / foulsWon. `getPlayer` can fail transiently: retry once, then leave `last_season` out (the prior falls back to his position's average) and say so.
+- Position: his slot in the predicted or confirmed XI (`getLineups` matchId), or before any XI his slot in his side's latest match (`getLineups` teamId). Pass the slot code as shown (ST, RCDM, LW, LCB...). The profile position (F / M / D) is too coarse and the command refuses it.
 
-### 6. Minutes
-Expected minutes from `recentRole`, recent minutes; x P(start) before XIs. Typical starter exits ~65', ~77', ~85'. If the book doesn't settle Super Sub, early subs count against overs.
+The command computes: own rate = recency-weighted count per 90 over his starts (half-life in starts: shots 10, SoT 15, tackles 15, fouls 30, fouls won 30); prior = last season's rate shrunk to his position's average; rate per 90 = (exposure x own + k x prior)/(exposure + k), exposure in 90s played, k: shots 5, SoT 10, tackles 8, fouls 8, fouls won 5. v4 used 10 and 25 counted in games, which over-shrank everyone.
+Then x a match factor: for shots, SoT and fouls, his team's step 3 mean over its usual level; for fouls won, the opponent's fouls mean over what sides usually commit against his team. Tackles have no team driver: no match adjustment unless an opponent figure is passed (`opponent_ratios`), and the command says which.
+SoT is priced from his own SoT history, never shots x accuracy %. Recent club or position change (`changes`): pass current-club / current-position starts only. Named penalty taker: `penalty_taker: true` adds 0.12 shots and SoT per 90 (an assumption from one source; off unless he is the named taker).
 
-### 7. Position-vs-opponent (REQUIRED for every finalist, every scan)
-Question it answers: how did players in HIS SLOT do in THIS STAT against THIS OPPONENT at THIS VENUE? Run it for every finalist (player props, singles and legs) before pricing; a pick without it is incomplete.
-1. His slot: `getLineups` matchId (predicted or confirmed XI) -> his position (e.g. RCB in a back four).
-2. Opponent's recent games at the same venue type (his side away -> opponent's home games): `getTeamPerformance` opponent, venue, limit 8; keep this season's games first (aim for 5+).
-3. Who filled his slot in each: `getLineups` per matchId (both XIs, positions). Same slot = same position group AND same side (RCB matches RCB, or the right CB of a back three; RB matches RB/RWB; wingers by side). Note formation differences.
-4. Each slot player's stat vs the opponent: `getPlayerStats` playerId, statType = the market's stat, opponentTeamId = opponent, appearances played, limit 5. Keep only rows from the games in step 3 as the primary sample (this season); older rows vs the same opponent at the same venue are a secondary sample, reported separately. Note minutes (subbed at 45' etc.). Match player rows from `getMatchDetails` do NOT include fouls / fouls won: use `getPlayerStats`.
-5. Baseline: the same players' own rate, `getPlayerStats` playerId, statType, limit 10 (no opponent filter). Factor = sum(stat vs opponent) / sum(their own per-game rate over the same games). Never use a remembered league average as the baseline; if baselines can't be pulled, say the factor is unscaled.
-6. Report every time: per-slot table (opponent, player, value), total, games with the line hit (e.g. "1 of 5 RCBs won 1+ foul at the Bernabéu this season"), per-game vs baseline, n player-games.
-7. Use in the price: shrink the factor n/(n+20) (n = player-games) toward the team-level factor (step 3). Cap at +/-15% normally; allow up to +/-30% when n >= 10 AND the direction agrees with the team-level factor. If `matchup` is populated, run this anyway and compare the two.
-Widening the sample (other CBs in a back three, the other side) is a secondary check, labelled as such. Call cost: about 1 + 8 + 2 per finalist slot player; StatsHub allows at most 4 tools at once (a 6-bet `checkBet` uses 3), and `getPlayerStats` can fail transiently: wait ~45 s and retry once.
+### 6. Minutes (a distribution, not an average)
+Pass `starts` and `full_matches` (starts in which he played 90), counted from the step 5 rows. The command takes the chance of finishing the match from his position (ST 0.3472, W 0.3453, AM 0.3147, CM 0.5402, FB 0.632, CB 0.8462; 98,516 starts in the five-substitute era), moves it toward his own record with 8 starts' weight, and spreads the rest over the measured exit minutes. Every line is then priced over that spread, so an early substitution costs an over what it actually costs, and where the count carries over the replacement's minutes are added back.
+Status: `starter` once the XI is confirmed; `bench` if named on the bench; before lineups `unconfirmed` with `p_start` = the share of his side's last 5 league games he started, capped at 0.9 (an assumption). `p_start` only matters where the bet stands once he plays at all; where it is void unless he starts, the price is his chance given that he starts. A bench player's chance of coming on is assumed at 0.5 (not measured): treat any price built on it as rough.
 
-### 8. Price it (in code, never mental maths)
-```python
-import math
-from scipy.stats import nbinom, poisson
-def p_over(mean, line, disp=1.2):
-    k = math.floor(line)            # over 1.5 -> P(X>=2)
-    if disp <= 1.02: return 1 - poisson.cdf(k, mean)
-    var = mean*disp; r = mean**2/(var-mean); p = r/(r+mean)
-    return 1 - nbinom.cdf(k, r, p)
-# mean = mechanism-based expectation (step 4) x shrinkage (5) x minutes (6) x matchup (7) x referee (cards/fouls)
-# disp from his last 10-15 values if available; SoT = shots mean x shrunk on-target share
+### 7. Position-vs-opponent (optional note; it no longer moves the price)
+In the walk-forward tests this adjustment made forecasts worse on all five player stats tested, so it is not an input to the price. Run it only when Adam asks or a pick needs a second look, by the v4 method (players in his slot against this opponent at this venue type: `getLineups` per match for the slot, then `getPlayerStats` with opponentTeamId, baseline from the same players' own last 10), and report it as a note: per-slot table, games with the line hit, per-game against baseline, n player-games. It cannot raise or lower the fair price and cannot rescue a pick that fails step 10. In the step 10 table put the note, or "not run", under Vs-opponent; the "with and without the step 7 factor" sentence there no longer applies.
+
+### 8. Price it (run the command, never mental maths)
+One JSON file per match, then from the `scripts` folder beside this file (needs numpy and scipy):
 ```
-On 0.5 lines Poisson overstates the over; use NB. checkBet's `shape` / `breakevenAverage` is a sanity check only.
+python -m fairprice.cli < match.json
+```
+```json
+{"competition": "premier_league",
+ "odds": {"home": 1.53, "draw": 4.5, "away": 5.25, "over25": 1.43, "under25": 2.75},
+ "league_cards_per_game": 4.2,
+ "referee": {"cards_per_game": 4.6, "games": 40},
+ "teams": {
+  "home": {"name": "Home FC",
+   "league_avg": {"shots": 13.79, "sot": 4.38, "corners": 4.82, "fouls": 11.76, "yellows": 2.04},
+   "history": {"shots": {"made_per_match": 16.35, "conceded_per_match": 10.1, "matches": 20, "home_matches": 10}},
+   "lines": {"shots": [13.5, 15.5]}},
+  "away": {"name": "Away FC", "league_avg": {"shots": 13.79}, "history": {"shots": {"made_per_match": 13.85, "conceded_per_match": 11.75, "matches": 20, "home_matches": 11}}}},
+ "players": [
+  {"name": "A Striker", "team": "home", "position": "ST", "status": "unconfirmed", "p_start": 0.8,
+   "starts": 20, "full_matches": 18,
+   "stats": {
+    "shots": {"history": [[90, 1, true], [90, 4, true]], "last_season": {"minutes": 2958, "count": 126}, "lines": [1.5, 2.5, 3.5]},
+    "fouls": {"history": [[90, 2, true], [90, 0, true]], "lines": [0.5]},
+    "card": {}},
+   "rules": {"Bet365": {"shots": "must_start"}}}]}
+```
+- Team stats: shots, sot, corners, fouls, yellows. Give a `history` block for every stat a player prop depends on (shots, sot, fouls for both sides). Player stats: shots, sot, tackles, fouls, fouls_won, card.
+- `competition`: premier_league, la_liga, serie_a, bundesliga, ligue_1, championship, league_one, league_two, champions_league, europa_league, conference_league, fa_cup, efl_cup, scottish_premiership; any other name gets each book's default rule.
+- The reply is `{"ok", "data", "error"}`. For each player stat: `prices` holds every line's chance and fair odds under each settlement rule in play; `by_bookmaker` says which rule Bet365, Sky Bet and Paddy Power are assumed to apply and where that came from; `security` and `warnings` must be read out with the pick. Judge each book's price against the fair chance for that book's rule. `rules` on a player overrides the table for one book and stat (step 2).
+- `security: less_secure` (shots, SoT, tackles): those constants rest on one season and the start of the next. Say so beside the pick.
+- "replacement unknown" means the carried-over part uses the average substitute at his position. If the likely replacement is clear, pass `"replacement": {"shots": his per-90 rate}`.
+- Cards: add `"card": {}` to a player who has a `fouls` block. The chance comes from his fouls distribution and the measured chance of a card at 0, 1, 2 and 3+ fouls for his position, scaled by `league_cards_per_game` (2 x the league's yellowCards + redCards averages) and the `referee` (`getReferee`, recentGames 30 or more: cards per game and games counted; pulled toward the league with 80 games' weight). His own card history is not an input: it carried almost no weight in the measurements.
+- Step 4 in the price: the command's match factor already carries the team and the opponent. Only if step 4 shows his volume runs on a different driver (a set-piece centre-back against a side that concedes few corners), pass `"mechanism_factor"` on that stat (the step 4 expectation over the command's mean), rerun and show both prices. It is an untested judgement: the pick must clear step 10 with and without it.
+- Team props: every line under `teams.<side>.lines` comes from one distribution with that stat's measured dispersion (shots 1.573, SoT 1.104, corners 1.399, fouls 1.041, yellows 0.9), so a ladder is consistent. v4's fixed 1.2 overstated short team overs by about 2 to 4 points and understated SoT 1+ and fouls 1+ by about 3.
+- Quote `constants_version` with the picks. checkBet's `shape` / `breakevenAverage` is a sanity check only.
+- What this is not: these prices describe past results better than v4 did. They have not yet been tested against the books' prices; that test is still to come, and until then an edge is a claim, not a finding.
 
 ### 9. Market fair price and blend
 - Player props are over-only in StatsHub: no devig. On short overs the books split into two groups: bet365, Unibet, BetVictor and All British Casino price long; Sky Bet, Paddy Power, 10bet, Betway, BetMGM, Betfred, Coral, Ladbrokes and BoyleSports price far shorter. A median across all books is mostly retail margin, not a fair price (v1 used it, so a leg only passed when one book sat about 18% over the median, which was nearly always a lineup gap). Anchor on the top of the market instead: market p = (1 / second-best fresh rule-matched price) x (1 - assumed margin), from >= 4 fresh books; with fewer, use the best price and say the anchor is thin. Until forward calibration gives a figure, assume 7% margin on that anchor (v2 placeholder set on 21 Nov 2026 from bet365 prices against long-run hit rates on a handful of legs, not a calibration).
@@ -156,7 +183,7 @@ Each matchday, for 2-3 matches, snapshot every starter's price for shots o1.5 an
 
 ## Rules
 - Quote hit rates with window and scope; no short best-run or competition-only rate as form.
-- Every player-prop finalist carries the step 7 same-slot-vs-opponent lookup; skip it only if the data can't be pulled, and say so.
+- Every price comes from the step 8 command, quoted with the settlement rule assumed for that book, the security mark and any warnings. The step 7 lookup is an optional note and never moves a price.
 - Name the bookmaker and price age with every price; predicted XI is never "confirmed".
 - Validation staking: flat 0.5-1% bankroll, capped per match; multiples and builders at half a single's stake. No Kelly until scaled.
 - Multiples only from legs that passed the `legs` checks, EV included. Builders only from builder-eligible legs and only at price >= fair joint x 1.10. Never pad a multiple or builder to reach a target price.

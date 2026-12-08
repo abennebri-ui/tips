@@ -1,0 +1,615 @@
+{
+ "match": "Manchester City v Chelsea, Premier League, Sat 12 Dec 2026 17:30 UTC",
+ "source": "StatsHub, pulled 8 Dec 2026; match odds Bet365; lineups not out; referee not named",
+ "competition": "premier_league",
+ "odds": {
+  "home": 1.53,
+  "draw": 4.5,
+  "away": 5.25,
+  "over25": 1.43,
+  "under25": 2.75
+ },
+ "league_cards_per_game": 4.08,
+ "teams": {
+  "home": {
+   "name": "Manchester City",
+   "league_avg": {
+    "shots": 13.79,
+    "sot": 4.38,
+    "corners": 4.82,
+    "fouls": 11.76,
+    "yellows": 2.04
+   },
+   "history": {
+    "shots": {
+     "made_per_match": 16.35,
+     "conceded_per_match": 10.1,
+     "matches": 20,
+     "home_matches": 10
+    },
+    "sot": {
+     "made_per_match": 5.35,
+     "conceded_per_match": 3.55,
+     "matches": 20,
+     "home_matches": 10
+    },
+    "corners": {
+     "made_per_match": 6.75,
+     "conceded_per_match": 4.35,
+     "matches": 20,
+     "home_matches": 10
+    },
+    "fouls": {
+     "made_per_match": 10.2,
+     "conceded_per_match": 13.8,
+     "matches": 20,
+     "home_matches": 10
+    },
+    "yellows": {
+     "made_per_match": 1.35,
+     "conceded_per_match": 2.2,
+     "matches": 20,
+     "home_matches": 10
+    }
+   },
+   "lines": {
+    "shots": [
+     13.5,
+     15.5
+    ],
+    "sot": [
+     4.5,
+     5.5
+    ],
+    "corners": [
+     5.5,
+     6.5
+    ]
+   }
+  },
+  "away": {
+   "name": "Chelsea",
+   "league_avg": {
+    "shots": 13.79,
+    "sot": 4.38,
+    "corners": 4.82,
+    "fouls": 11.76,
+    "yellows": 2.04
+   },
+   "history": {
+    "shots": {
+     "made_per_match": 13.85,
+     "conceded_per_match": 11.75,
+     "matches": 20,
+     "home_matches": 11
+    },
+    "sot": {
+     "made_per_match": 5.05,
+     "conceded_per_match": 4.85,
+     "matches": 20,
+     "home_matches": 11
+    },
+    "corners": {
+     "made_per_match": 5.4,
+     "conceded_per_match": 4.15,
+     "matches": 20,
+     "home_matches": 11
+    },
+    "fouls": {
+     "made_per_match": 9.95,
+     "conceded_per_match": 13.85,
+     "matches": 20,
+     "home_matches": 11
+    },
+    "yellows": {
+     "made_per_match": 2.45,
+     "conceded_per_match": 3.2,
+     "matches": 20,
+     "home_matches": 11
+    }
+   },
+   "lines": {
+    "shots": [
+     9.5,
+     11.5
+    ],
+    "sot": [
+     3.5
+    ],
+    "corners": [
+     3.5,
+     4.5
+    ]
+   }
+  }
+ },
+ "players": [
+  {
+   "name": "Erling Haaland",
+   "team": "home",
+   "position": "ST",
+   "status": "unconfirmed",
+   "p_start": 0.9,
+   "starts": 20,
+   "full_matches": 18,
+   "stats": {
+    "shots": {
+     "history": [
+      [
+       90,
+       1,
+       true
+      ],
+      [
+       90,
+       1,
+       true
+      ],
+      [
+       90,
+       4,
+       true
+      ],
+      [
+       90,
+       1,
+       true
+      ],
+      [
+       90,
+       4,
+       true
+      ],
+      [
+       90,
+       4,
+       true
+      ],
+      [
+       90,
+       3,
+       true
+      ],
+      [
+       90,
+       4,
+       true
+      ],
+      [
+       90,
+       3,
+       true
+      ],
+      [
+       90,
+       5,
+       true
+      ],
+      [
+       90,
+       8,
+       true
+      ],
+      [
+       80,
+       2,
+       true
+      ],
+      [
+       90,
+       4,
+       true
+      ],
+      [
+       90,
+       2,
+       true
+      ],
+      [
+       90,
+       6,
+       true
+      ],
+      [
+       90,
+       4,
+       true
+      ],
+      [
+       90,
+       5,
+       true
+      ],
+      [
+       90,
+       5,
+       true
+      ],
+      [
+       53,
+       2,
+       true
+      ],
+      [
+       90,
+       2,
+       true
+      ]
+     ],
+     "last_season": {
+      "minutes": 2958,
+      "count": 126
+     },
+     "lines": [
+      1.5,
+      2.5,
+      3.5,
+      4.5
+     ]
+    },
+    "sot": {
+     "history": [
+      [
+       90,
+       1,
+       true
+      ],
+      [
+       90,
+       1,
+       true
+      ],
+      [
+       90,
+       2,
+       true
+      ],
+      [
+       90,
+       1,
+       true
+      ],
+      [
+       90,
+       1,
+       true
+      ],
+      [
+       90,
+       2,
+       true
+      ],
+      [
+       90,
+       3,
+       true
+      ],
+      [
+       90,
+       1,
+       true
+      ],
+      [
+       90,
+       2,
+       true
+      ],
+      [
+       90,
+       2,
+       true
+      ],
+      [
+       90,
+       3,
+       true
+      ],
+      [
+       80,
+       1,
+       true
+      ],
+      [
+       90,
+       1,
+       true
+      ],
+      [
+       90,
+       1,
+       true
+      ],
+      [
+       90,
+       4,
+       true
+      ],
+      [
+       90,
+       3,
+       true
+      ],
+      [
+       90,
+       3,
+       true
+      ],
+      [
+       90,
+       2,
+       true
+      ],
+      [
+       53,
+       1,
+       true
+      ],
+      [
+       90,
+       1,
+       true
+      ]
+     ],
+     "last_season": {
+      "minutes": 2958,
+      "count": 59
+     },
+     "lines": [
+      0.5,
+      1.5,
+      2.5
+     ]
+    }
+   }
+  },
+  {
+   "name": "Elliot Anderson",
+   "team": "home",
+   "position": "RCDM",
+   "status": "unconfirmed",
+   "p_start": 0.9,
+   "starts": 20,
+   "full_matches": 14,
+   "stats": {
+    "shots": {
+     "history": [
+      [
+       90,
+       0,
+       true
+      ],
+      [
+       75,
+       1,
+       true
+      ],
+      [
+       90,
+       2,
+       true
+      ],
+      [
+       90,
+       4,
+       true
+      ],
+      [
+       90,
+       4,
+       true
+      ],
+      [
+       90,
+       1,
+       true
+      ],
+      [
+       83,
+       1,
+       true
+      ],
+      [
+       90,
+       0,
+       true
+      ],
+      [
+       90,
+       0,
+       true
+      ],
+      [
+       90,
+       3,
+       true
+      ],
+      [
+       90,
+       2,
+       true
+      ],
+      [
+       90,
+       2,
+       true
+      ],
+      [
+       90,
+       1,
+       true
+      ],
+      [
+       90,
+       0,
+       true
+      ],
+      [
+       90,
+       1,
+       true
+      ],
+      [
+       82,
+       2,
+       true
+      ],
+      [
+       63,
+       0,
+       true
+      ],
+      [
+       60,
+       1,
+       true
+      ],
+      [
+       65,
+       1,
+       true
+      ],
+      [
+       90,
+       0,
+       true
+      ]
+     ],
+     "last_season": {
+      "minutes": 3334,
+      "count": 44
+     },
+     "lines": [
+      0.5,
+      1.5,
+      2.5
+     ]
+    }
+   }
+  },
+  {
+   "name": "Moisés Caicedo",
+   "team": "away",
+   "position": "RCDM",
+   "status": "unconfirmed",
+   "p_start": 0.9,
+   "starts": 20,
+   "full_matches": 11,
+   "stats": {
+    "fouls": {
+     "history": [
+      [
+       90,
+       3,
+       true
+      ],
+      [
+       90,
+       1,
+       true
+      ],
+      [
+       90,
+       1,
+       true
+      ],
+      [
+       22,
+       0,
+       true
+      ],
+      [
+       90,
+       1,
+       true
+      ],
+      [
+       87,
+       1,
+       true
+      ],
+      [
+       68,
+       0,
+       true
+      ],
+      [
+       90,
+       1,
+       true
+      ],
+      [
+       89,
+       3,
+       true
+      ],
+      [
+       72,
+       1,
+       true
+      ],
+      [
+       85,
+       2,
+       true
+      ],
+      [
+       90,
+       1,
+       true
+      ],
+      [
+       90,
+       3,
+       true
+      ],
+      [
+       90,
+       5,
+       true
+      ],
+      [
+       90,
+       3,
+       true
+      ],
+      [
+       90,
+       2,
+       true
+      ],
+      [
+       90,
+       0,
+       true
+      ],
+      [
+       90,
+       1,
+       true
+      ],
+      [
+       82,
+       1,
+       true
+      ],
+      [
+       78,
+       1,
+       true
+      ]
+     ],
+     "last_season": {
+      "minutes": 2802,
+      "count": 54
+     },
+     "lines": [
+      0.5,
+      1.5,
+      2.5
+     ]
+    },
+    "card": {}
+   }
+  }
+ ]
+}

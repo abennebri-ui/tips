@@ -34,6 +34,31 @@ class TeamMatch:
 
 
 @dataclass(frozen=True)
+class TeamSummary:
+    """Averages over a team's last few matches, when match-by-match rows are not on hand.
+
+    StatsHub returns totals for the last N league games in one call but not the
+    rows. A flat average over the last 20 forecasts almost as well as the
+    recency-weighted rows once match odds are used (measurement/window_check.py).
+    """
+
+    made_per_match: float
+    conceded_per_match: float
+    matches: int
+    home_matches: int
+
+    def __post_init__(self) -> None:
+        if self.matches < 0 or not 0 <= self.home_matches <= self.matches:
+            raise ValueError("home_matches must be between 0 and matches")
+        for value in (self.made_per_match, self.conceded_per_match):
+            if not math.isfinite(value) or value < 0:
+                raise ValueError("per-match averages must be finite and not negative")
+
+
+History = Sequence[TeamMatch] | TeamSummary
+
+
+@dataclass(frozen=True)
 class TeamStatConstants:
     venue_home: float
     venue_away: float
@@ -82,8 +107,22 @@ class TeamMean:
         return self.mean / (self.league_avg * self.ratio_against)
 
 
+def _summary_ratio(
+    summary: TeamSummary, league_avg: float, constants: TeamStatConstants, side: str
+) -> tuple[float, float]:
+    if summary.matches == 0:
+        return 1.0, 0.0
+    home_share = summary.home_matches / summary.matches
+    if side == "made":
+        count, share = summary.made_per_match, home_share
+    else:
+        count, share = summary.conceded_per_match, 1.0 - home_share
+    venue = share * constants.venue_home + (1.0 - share) * constants.venue_away
+    return count / (venue * league_avg), float(summary.matches)
+
+
 def raw_ratio(
-    history: Sequence[TeamMatch],
+    history: History,
     league_avg: float,
     constants: TeamStatConstants,
     *,
@@ -93,12 +132,14 @@ def raw_ratio(
 
     side "made": what the team produces, each match divided by the venue factor
     it played under. side "conceded": what it allows, divided by the venue
-    factor its opponent played under.
+    factor its opponent played under. A TeamSummary counts every match equally.
     """
     if side not in ("made", "conceded"):
         raise ValueError(f"side must be 'made' or 'conceded', got {side!r}")
     if not math.isfinite(league_avg) or league_avg <= 0:
         raise ValueError(f"league average must be positive, got {league_avg!r}")
+    if isinstance(history, TeamSummary):
+        return _summary_ratio(history, league_avg, constants, side)
     if not history:
         return 1.0, 0.0
     weights = recency_weights(len(history), constants.half_life)
@@ -115,7 +156,7 @@ def raw_ratio(
 
 
 def strength_ratio(
-    history: Sequence[TeamMatch],
+    history: History,
     league_avg: float,
     constants: TeamStatConstants,
     *,
@@ -137,8 +178,8 @@ def odds_multiplier(odds: MatchOdds, constants: TeamStatConstants) -> float:
 def team_mean(
     league_avg: float,
     at_home: bool,
-    team_history: Sequence[TeamMatch],
-    opponent_history: Sequence[TeamMatch],
+    team_history: History,
+    opponent_history: History,
     constants: TeamStatConstants,
     odds: MatchOdds | None = None,
 ) -> TeamMean:

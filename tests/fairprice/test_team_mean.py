@@ -6,7 +6,14 @@ import pytest
 
 from fairprice.devig import MatchOdds, match_odds, multiplicative, one_sided, overround
 from fairprice.rates import recency_weights, shrink_rate, shrink_ratio
-from fairprice.team_mean import TeamMatch, TeamStatConstants, strength_ratio, team_mean
+from fairprice.team_mean import (
+    TeamMatch,
+    TeamStatConstants,
+    TeamSummary,
+    raw_ratio,
+    strength_ratio,
+    team_mean,
+)
 
 LEAGUE_AVG = 12.5
 EVEN_ODDS = MatchOdds(p_win=0.37, p_draw=0.26, p_lose=0.37, p_over25=0.5)
@@ -151,3 +158,44 @@ def test_match_odds_flip_for_the_away_side() -> None:
     assert home.supremacy == pytest.approx(-away.supremacy)
     assert home.p_over25 == away.p_over25 > 0.5
     assert home.p_win + home.p_draw + home.p_lose == pytest.approx(1.0)
+
+
+@pytest.mark.unit
+def test_summary_matches_rows_with_the_same_averages(team_shots: TeamStatConstants) -> None:
+    rows = matches(16.0, 10.0, 20)
+    summary = TeamSummary(16.0, 10.0, matches=20, home_matches=10)
+
+    from_rows, _ = raw_ratio(rows, LEAGUE_AVG, team_shots, side="made")
+    from_summary, sample = raw_ratio(summary, LEAGUE_AVG, team_shots, side="made")
+
+    assert from_summary == pytest.approx(from_rows, rel=0.01)
+    assert sample == 20.0
+
+
+@pytest.mark.unit
+def test_summary_of_mostly_home_games_is_marked_down(team_shots: TeamStatConstants) -> None:
+    mostly_home = TeamSummary(16.0, 10.0, matches=20, home_matches=16)
+    mostly_away = TeamSummary(16.0, 10.0, matches=20, home_matches=4)
+
+    home_ratio, _ = raw_ratio(mostly_home, LEAGUE_AVG, team_shots, side="made")
+    away_ratio, _ = raw_ratio(mostly_away, LEAGUE_AVG, team_shots, side="made")
+
+    assert home_ratio < away_ratio
+
+
+@pytest.mark.unit
+def test_empty_summary_gives_no_adjustment(team_shots: TeamStatConstants) -> None:
+    assert raw_ratio(TeamSummary(0.0, 0.0, 0, 0), LEAGUE_AVG, team_shots, side="conceded") == (
+        1.0,
+        0.0,
+    )
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("made", "conceded", "played", "home"),
+    [(-1.0, 10.0, 20, 10), (12.0, float("nan"), 20, 10), (12.0, 10.0, 20, 21), (12.0, 10.0, -1, 0)],
+)
+def test_bad_summary_is_refused(made: float, conceded: float, played: int, home: int) -> None:
+    with pytest.raises(ValueError):
+        TeamSummary(made, conceded, played, home)

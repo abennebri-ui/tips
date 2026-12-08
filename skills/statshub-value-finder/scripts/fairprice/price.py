@@ -19,9 +19,10 @@ from fairprice.counts import Pmf, fair_odds, p_over, pmf
 from fairprice.devig import MatchOdds, match_odds
 from fairprice.minutes import FULL_MATCH, MinutesDist, bench_minutes, starter_minutes
 from fairprice.player_mean import PlayerMatch, PlayerRate, match_factor, player_rate
+from fairprice.positions import position_group
 from fairprice.rates import shrink_ratio
 from fairprice.settlement import Rule, any_part, carry_over, lookup_rule, must_start
-from fairprice.team_mean import TeamMatch, TeamMean, team_mean
+from fairprice.team_mean import History, TeamMatch, TeamMean, TeamSummary, team_mean
 
 SIDES = ("home", "away")
 STATUSES = ("starter", "bench", "unconfirmed")
@@ -64,12 +65,22 @@ def _odds(request: Mapping[str, Any]) -> dict[str, MatchOdds] | None:
     }
 
 
-def _team_history(rows: Sequence[Sequence[Any]], where: str) -> list[TeamMatch]:
+def _team_history(raw: Any, where: str) -> History:
+    """Match rows, newest first; or averages over the team's last few matches."""
+    if isinstance(raw, Mapping):
+        matches = int(_need(raw, "matches", where))
+        return TeamSummary(
+            float(_need(raw, "made_per_match", where)),
+            float(_need(raw, "conceded_per_match", where)),
+            matches,
+            int(raw.get("home_matches", matches // 2)),
+        )
     try:
-        return [TeamMatch(float(made), float(lost), bool(home)) for made, lost, home in rows]
+        return [TeamMatch(float(made), float(lost), bool(home)) for made, lost, home in raw]
     except (TypeError, ValueError) as error:
         raise ValueError(
-            f"{where} must be rows of [made, conceded, at_home], newest first"
+            f"{where} must be rows of [made, conceded, at_home], newest first, or "
+            "{made_per_match, conceded_per_match, matches, home_matches}"
         ) from error
 
 
@@ -189,7 +200,7 @@ def _pricing(
     constants: Constants,
 ) -> _Pricing:
     stat_constants = constants.player[stat]
-    position = str(_need(player, "position", "a player"))
+    position = position_group(str(_need(player, "position", "a player")))
     last = block.get("last_season") or {}
     rate = player_rate(
         position,
@@ -348,6 +359,10 @@ def _price_stat(
     block = player["stats"][stat] or {}
     source = player["stats"].get(CARD_RATE_STAT) or block if is_card else block
     factor, warnings = _factor(rate_stat, side, request, means, constants)
+    judgement = float(block.get("mechanism_factor", 1.0))
+    if judgement != 1.0:
+        factor = match_factor(odds_multiplier=factor, opponent_ratio=judgement)
+        warnings = [*warnings, f"mechanism factor {judgement} applied; untested judgement"]
     pricing = _pricing(player, rate_stat, source, factor, constants)
     by_bookmaker = _rules_for(player, stat, request, constants)
     level, level_warnings = _card_level(request, constants) if is_card else (1.0, [])

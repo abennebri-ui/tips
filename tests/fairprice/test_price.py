@@ -177,6 +177,39 @@ def test_tackles_use_the_opponent_figure_when_given(request_data, constants) -> 
     assert any("no opponent figure" in warning for warning in plain["warnings"])
 
 
+def test_season_averages_can_stand_in_for_match_rows(request_data, constants) -> None:
+    request_data["teams"]["home"]["history"]["fouls"] = {
+        "made_per_match": 12.4,
+        "conceded_per_match": 10.1,
+        "matches": 14,
+        "home_matches": 7,
+    }
+
+    reply = price_match(request_data, constants)
+
+    fouls = reply["teams"]["home"]["fouls"]
+    assert fouls["mean_without_odds"] > request_data["teams"]["home"]["league_avg"]["fouls"] * 0.98
+
+
+def test_season_averages_need_all_three_fields(request_data, constants) -> None:
+    request_data["teams"]["home"]["history"]["fouls"] = {"made_per_match": 12.4}
+
+    with pytest.raises(ValueError, match="matches"):
+        price_match(request_data, constants)
+
+
+def test_mechanism_factor_moves_the_price_and_is_flagged(request_data, constants) -> None:
+    plain = price_match(request_data, constants)
+    request_data["players"][0]["stats"]["shots"]["mechanism_factor"] = 0.8
+    cut = price_match(request_data, constants)
+
+    before = _player(plain, "Example Striker")["stats"]["shots"]
+    after = _player(cut, "Example Striker")["stats"]["shots"]
+    assert after["match_factor"] == pytest.approx(before["match_factor"] * 0.8, abs=1e-3)
+    assert any("mechanism factor" in warning for warning in after["warnings"])
+    assert not any("mechanism factor" in warning for warning in before["warnings"])
+
+
 def test_named_replacement_removes_the_unknown_replacement_warning(request_data, constants) -> None:
     request_data["players"][0]["replacement"] = {"shots": 3.1}
 

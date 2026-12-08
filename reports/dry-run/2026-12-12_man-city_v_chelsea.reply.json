@@ -1,0 +1,488 @@
+{
+ "ok": true,
+ "data": {
+  "constants_version": "5.0-draft",
+  "constants_generated": "2026-12-08",
+  "assumptions": {
+   "one_sided_margin": 0.07,
+   "p_appear_if_benched": 0.5
+  },
+  "teams": {
+   "home": {
+    "shots": {
+     "mean": 16.8047,
+     "mean_without_odds": 15.4621,
+     "used_match_odds": true,
+     "dispersion": 1.573,
+     "security": "secure",
+     "lines": {
+      "13.5": {
+       "p_over": 0.7267,
+       "fair_over": 1.3761,
+       "fair_under": 3.6589
+      },
+      "15.5": {
+       "p_over": 0.5745,
+       "fair_over": 1.7406,
+       "fair_under": 2.3503
+      }
+     }
+    },
+    "sot": {
+     "mean": 6.2434,
+     "mean_without_odds": 6.0952,
+     "used_match_odds": true,
+     "dispersion": 1.104,
+     "security": "secure",
+     "lines": {
+      "4.5": {
+       "p_over": 0.7325,
+       "fair_over": 1.3652,
+       "fair_under": 3.7385
+      },
+      "5.5": {
+       "p_over": 0.5832,
+       "fair_over": 1.7147,
+       "fair_under": 2.3992
+      }
+     }
+    },
+    "corners": {
+     "mean": 6.2968,
+     "mean_without_odds": 6.0823,
+     "used_match_odds": true,
+     "dispersion": 1.399,
+     "security": "secure",
+     "lines": {
+      "5.5": {
+       "p_over": 0.5683,
+       "fair_over": 1.7596,
+       "fair_under": 2.3164
+      },
+      "6.5": {
+       "p_over": 0.4325,
+       "fair_over": 2.3123,
+       "fair_under": 1.762
+      }
+     }
+    },
+    "fouls": {
+     "mean": 11.0503,
+     "mean_without_odds": 11.7962,
+     "used_match_odds": true,
+     "dispersion": 1.041,
+     "security": "secure",
+     "lines": {}
+    },
+    "yellows": {
+     "mean": 1.7385,
+     "mean_without_odds": 1.9896,
+     "used_match_odds": true,
+     "dispersion": 0.9,
+     "security": "secure",
+     "lines": {}
+    }
+   },
+   "away": {
+    "shots": {
+     "mean": 10.0631,
+     "mean_without_odds": 9.6597,
+     "used_match_odds": true,
+     "dispersion": 1.573,
+     "security": "secure",
+     "lines": {
+      "9.5": {
+       "p_over": 0.5208,
+       "fair_over": 1.9201,
+       "fair_under": 2.0868
+      },
+      "11.5": {
+       "p_over": 0.3301,
+       "fair_over": 3.0291,
+       "fair_under": 1.4928
+      }
+     }
+    },
+    "sot": {
+     "mean": 3.5725,
+     "mean_without_odds": 3.8326,
+     "used_match_odds": true,
+     "dispersion": 1.104,
+     "security": "secure",
+     "lines": {
+      "3.5": {
+       "p_over": 0.4729,
+       "fair_over": 2.1148,
+       "fair_under": 1.897
+      }
+     }
+    },
+    "corners": {
+     "mean": 3.8995,
+     "mean_without_odds": 4.3115,
+     "used_match_odds": true,
+     "dispersion": 1.399,
+     "security": "secure",
+     "lines": {
+      "3.5": {
+       "p_over": 0.5167,
+       "fair_over": 1.9353,
+       "fair_under": 2.0691
+      },
+      "4.5": {
+       "p_over": 0.3527,
+       "fair_over": 2.8353,
+       "fair_under": 1.5449
+      }
+     }
+    },
+    "fouls": {
+     "mean": 11.5029,
+     "mean_without_odds": 11.9625,
+     "used_match_odds": true,
+     "dispersion": 1.041,
+     "security": "secure",
+     "lines": {}
+    },
+    "yellows": {
+     "mean": 2.2654,
+     "mean_without_odds": 2.3854,
+     "used_match_odds": true,
+     "dispersion": 0.9,
+     "security": "secure",
+     "lines": {}
+    }
+   }
+  },
+  "players": [
+   {
+    "name": "Erling Haaland",
+    "team": "home",
+    "status": "unconfirmed",
+    "stats": {
+     "shots": {
+      "per90": 3.4085,
+      "own_per90": 3.3006,
+      "prior_per90": 3.6467,
+      "sample_90s": 11.0296,
+      "match_factor": 1.0656,
+      "mean_minutes_if_starts": 84.9606,
+      "chance_of_finishing": 0.7421,
+      "security": "less_secure",
+      "prices": {
+       "carry_over_any_part": {
+        "1.5": {
+         "p_over": 0.8242,
+         "fair_over": 1.2133,
+         "fair_under": 5.6892
+        },
+        "2.5": {
+         "p_over": 0.647,
+         "fair_over": 1.5457,
+         "fair_under": 2.8325
+        },
+        "3.5": {
+         "p_over": 0.4517,
+         "fair_over": 2.2138,
+         "fair_under": 1.8238
+        },
+        "4.5": {
+         "p_over": 0.2817,
+         "fair_over": 3.55,
+         "fair_under": 1.3922
+        }
+       },
+       "carry_over_must_start": {
+        "1.5": {
+         "p_over": 0.8556,
+         "fair_over": 1.1688,
+         "fair_under": 6.9233
+        },
+        "2.5": {
+         "p_over": 0.6766,
+         "fair_over": 1.478,
+         "fair_under": 3.0921
+        },
+        "3.5": {
+         "p_over": 0.4743,
+         "fair_over": 2.1086,
+         "fair_under": 1.9021
+        },
+        "4.5": {
+         "p_over": 0.2964,
+         "fair_over": 3.3742,
+         "fair_under": 1.4212
+        }
+       }
+      },
+      "by_bookmaker": {
+       "Bet365": {
+        "rule": "carry_over_must_start",
+        "rule_source": "owner-reported, 8 Dec 2026"
+       },
+       "Sky Bet": {
+        "rule": "carry_over_any_part",
+        "rule_source": "owner-reported, 8 Dec 2026"
+       },
+       "Paddy Power": {
+        "rule": "carry_over_any_part",
+        "rule_source": "owner-reported, 8 Dec 2026"
+       }
+      },
+      "warnings": [
+       "replacement unknown; position-average substitute rate used"
+      ]
+     },
+     "sot": {
+      "per90": 1.6933,
+      "own_per90": 1.7673,
+      "prior_per90": 1.5964,
+      "sample_90s": 13.1105,
+      "match_factor": 1.2158,
+      "mean_minutes_if_starts": 84.9606,
+      "chance_of_finishing": 0.7421,
+      "security": "less_secure",
+      "prices": {
+       "carry_over_any_part": {
+        "0.5": {
+         "p_over": 0.8358,
+         "fair_over": 1.1964,
+         "fair_under": 6.0918
+        },
+        "1.5": {
+         "p_over": 0.5673,
+         "fair_over": 1.7627,
+         "fair_under": 2.3111
+        },
+        "2.5": {
+         "p_over": 0.3117,
+         "fair_over": 3.2083,
+         "fair_under": 1.4528
+        }
+       },
+       "carry_over_must_start": {
+        "0.5": {
+         "p_over": 0.8606,
+         "fair_over": 1.162,
+         "fair_under": 7.1727
+        },
+        "1.5": {
+         "p_over": 0.5919,
+         "fair_over": 1.6895,
+         "fair_under": 2.4503
+        },
+        "2.5": {
+         "p_over": 0.3271,
+         "fair_over": 3.0573,
+         "fair_under": 1.4861
+        }
+       }
+      },
+      "by_bookmaker": {
+       "Bet365": {
+        "rule": "carry_over_must_start",
+        "rule_source": "owner-reported, 8 Dec 2026"
+       },
+       "Sky Bet": {
+        "rule": "carry_over_any_part",
+        "rule_source": "owner-reported, 8 Dec 2026"
+       },
+       "Paddy Power": {
+        "rule": "carry_over_any_part",
+        "rule_source": "owner-reported, 8 Dec 2026"
+       }
+      },
+      "warnings": [
+       "replacement unknown; position-average substitute rate used"
+      ]
+     }
+    }
+   },
+   {
+    "name": "Elliot Anderson",
+    "team": "home",
+    "status": "unconfirmed",
+    "stats": {
+     "shots": {
+      "per90": 1.3881,
+      "own_per90": 1.4961,
+      "prior_per90": 1.1573,
+      "sample_90s": 10.68,
+      "match_factor": 1.0656,
+      "mean_minutes_if_starts": 82.8793,
+      "chance_of_finishing": 0.6543,
+      "security": "less_secure",
+      "prices": {
+       "carry_over_any_part": {
+        "0.5": {
+         "p_over": 0.737,
+         "fair_over": 1.3568,
+         "fair_under": 3.8026
+        },
+        "1.5": {
+         "p_over": 0.4192,
+         "fair_over": 2.3853,
+         "fair_under": 1.7219
+        },
+        "2.5": {
+         "p_over": 0.1936,
+         "fair_over": 5.1658,
+         "fair_under": 1.2401
+        }
+       },
+       "carry_over_must_start": {
+        "0.5": {
+         "p_over": 0.7571,
+         "fair_over": 1.3207,
+         "fair_under": 4.1178
+        },
+        "1.5": {
+         "p_over": 0.4354,
+         "fair_over": 2.2969,
+         "fair_under": 1.771
+        },
+        "2.5": {
+         "p_over": 0.2021,
+         "fair_over": 4.9483,
+         "fair_under": 1.2533
+        }
+       }
+      },
+      "by_bookmaker": {
+       "Bet365": {
+        "rule": "carry_over_must_start",
+        "rule_source": "owner-reported, 8 Dec 2026"
+       },
+       "Sky Bet": {
+        "rule": "carry_over_any_part",
+        "rule_source": "owner-reported, 8 Dec 2026"
+       },
+       "Paddy Power": {
+        "rule": "carry_over_any_part",
+        "rule_source": "owner-reported, 8 Dec 2026"
+       }
+      },
+      "warnings": [
+       "replacement unknown; position-average substitute rate used"
+      ]
+     }
+    }
+   },
+   {
+    "name": "Mois\u00e9s Caicedo",
+    "team": "away",
+    "status": "unconfirmed",
+    "stats": {
+     "fouls": {
+      "per90": 1.664,
+      "own_per90": 1.6648,
+      "prior_per90": 1.6625,
+      "sample_90s": 14.8935,
+      "match_factor": 1.089,
+      "mean_minutes_if_starts": 80.6721,
+      "chance_of_finishing": 0.5472,
+      "security": "secure",
+      "prices": {
+       "carry_over_any_part": {
+        "0.5": {
+         "p_over": 0.811,
+         "fair_over": 1.2331,
+         "fair_under": 5.2908
+        },
+        "1.5": {
+         "p_over": 0.5207,
+         "fair_over": 1.9204,
+         "fair_under": 2.0865
+        },
+        "2.5": {
+         "p_over": 0.2668,
+         "fair_over": 3.7484,
+         "fair_under": 1.3638
+        }
+       },
+       "carry_over_must_start": {
+        "0.5": {
+         "p_over": 0.8345,
+         "fair_over": 1.1983,
+         "fair_under": 6.0418
+        },
+        "1.5": {
+         "p_over": 0.5426,
+         "fair_over": 1.8429,
+         "fair_under": 2.1864
+        },
+        "2.5": {
+         "p_over": 0.2796,
+         "fair_over": 3.5765,
+         "fair_under": 1.3881
+        }
+       }
+      },
+      "by_bookmaker": {
+       "Bet365": {
+        "rule": "carry_over_must_start",
+        "rule_source": "owner-reported, 8 Dec 2026"
+       },
+       "Sky Bet": {
+        "rule": "carry_over_any_part",
+        "rule_source": "owner-reported, 8 Dec 2026"
+       },
+       "Paddy Power": {
+        "rule": "carry_over_any_part",
+        "rule_source": "owner-reported, 8 Dec 2026"
+       }
+      },
+      "warnings": [
+       "replacement unknown; position-average substitute rate used"
+      ]
+     },
+     "card": {
+      "per90": 1.664,
+      "own_per90": 1.6648,
+      "prior_per90": 1.6625,
+      "sample_90s": 14.8935,
+      "match_factor": 1.089,
+      "mean_minutes_if_starts": 80.6721,
+      "chance_of_finishing": 0.5472,
+      "security": "secure",
+      "prices": {
+       "carry_over_any_part": {
+        "0.5": {
+         "p_over": 0.2534,
+         "fair_over": 3.946,
+         "fair_under": 1.3394
+        }
+       },
+       "carry_over_must_start": {
+        "0.5": {
+         "p_over": 0.2619,
+         "fair_over": 3.8179,
+         "fair_under": 1.3549
+        }
+       }
+      },
+      "by_bookmaker": {
+       "Bet365": {
+        "rule": "carry_over_must_start",
+        "rule_source": "owner-reported, 8 Dec 2026"
+       },
+       "Sky Bet": {
+        "rule": "carry_over_any_part",
+        "rule_source": "owner-reported, 8 Dec 2026"
+       },
+       "Paddy Power": {
+        "rule": "carry_over_any_part",
+        "rule_source": "owner-reported, 8 Dec 2026"
+       }
+      },
+      "warnings": [
+       "replacement unknown; position-average substitute rate used",
+       "no referee given; league card level only"
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "error": null
+}
