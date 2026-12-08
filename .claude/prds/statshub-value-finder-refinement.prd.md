@@ -69,7 +69,13 @@ We'll know we're right when **matchday scans produce 15 or more qualifying bets 
 - [x] One-off backtest against historical match outcomes: accepted by the owner, 8 December 2026.
 - [x] Per-scan count of qualifying bets for four weeks: accepted by the owner, 8 December 2026.
 - [ ] Are Sky Bet and Paddy Power one price source? If so the owner has two independent prices, not three, and the 15-a-week target is harder [U].
-- [ ] Bet365 and Paddy Power rules. Owner-reported, 8 December 2026 (not checked against the rule pages): both have a substitute product (Super Sub); Bet365 voids a player bet if he does not start; Paddy Power does not. Still unverified: which markets and competitions each substitute product covers, and extra-time treatment at each.
+- [x] Bet365 and Paddy Power rules. Owner-reported, 8 December 2026 (from the owner's experience; no clear published source, and not checked against rule pages):
+  - Non-starters: Bet365 voids a player bet if he does not start; Paddy Power does not.
+  - Extra time: not counted at Bet365 or Paddy Power. (Sky Bet: 90 minutes unless the market says "Including Extra Time" [F].)
+  - Super Sub at Bet365: shots, shots on target and goals in at least the top five European leagues; nearly all player props in the Premier League.
+  - Super Sub at Sky Bet: nearly all player props in all top five leagues. Sky Bet's own page lists more competitions as well (EFL, Scottish Premiership, UEFA club competitions, domestic cups) [F]; its market list could not be read.
+  - Super Sub at Paddy Power: Premier League only, all markets. A search summary read during the research suggested more competitions [S]; the owner's report is taken as the working rule.
+  - Treat the coverage lists as working rules that can change; the skill should say which rule it assumed for each fair price.
 - [x] UK Odds API seven-day trial: the owner agreed to run it, 8 December 2026. Start it only when the checks it feeds are ready, since the trial lasts seven days. First thing to establish: whether it returns Bet365 shots and fouls, which is the vendor's own untested claim.
 - [ ] Should the margin assumed on over-only props rise with price? The direction is supported on main markets [F]; on UK player props it is untested [U].
 - [ ] Do lower leagues offer softer prices net of their higher margins? Unproven [U]; the backtest can cover model accuracy there but not price softness.
@@ -83,7 +89,7 @@ We'll know we're right when **matchday scans produce 15 or more qualifying bets 
 | 15 genuine bets a week is not attainable at three books | Medium | Medium | Treat 15 as a target to test over four weeks, not a guarantee; report the count honestly, including zero |
 | Accounts restricted: 46.78% of restricted UK accounts were in profit [F]; sources disagree on whether small stakes help [U] | Medium | High | Out of scope by the owner's choice; revisit if a restriction occurs |
 | Measured constants for shots, shots on target and tackles rest on one partial season | Medium | Medium | Re-measure when more data is available; mark those stats as less secure |
-| Rules assumed for Bet365 and Paddy Power are wrong in detail (non-starter rule is owner-reported; substitute-product coverage unverified) | Low to medium | Medium | Milestone 7; until then label substitute-product coverage as unverified |
+| Substitute and settlement rules are owner-reported, have no clear published source, and can change | Low to medium | Medium | State the assumed rule beside each fair price; the owner corrects it when a book changes |
 | The books' prices already reflect substitute promotions or shared feeds, so apparent gaps are not real | Medium | Medium | Same-minute price comparison in milestone 7 |
 | Remote betting duty rises on 1 April 2027 and may widen margins [S] | Low | Medium | Re-check assumed margins after that date |
 
