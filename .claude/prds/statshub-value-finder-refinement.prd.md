@@ -62,13 +62,13 @@ We'll know we're right when **matchday scans produce 15 or more qualifying bets 
 | 4 | Wider, better-aimed search | Each scan prices several times as many players and lines, starting from situations where prices are likely wrong, at the time of day prices are most actionable | pending | — |
 | 5 | Team props against a sharp price | Corners and cards bets are judged against Pinnacle and the exchange where StatsHub has them | pending | — |
 | 6 | Multiples and builders that can pass | Multiples and bet builders are offered when genuinely priced above fair, instead of never | pending | — |
-| 7 | Open market facts settled | The owner knows whether Sky Bet and Paddy Power are one price, what each book's settlement rules are, and whether a paid feed of the three books' prop prices exists | pending | — |
+| 7 | Open market facts settled | The owner knows whether a paid feed of the three books' prop prices exists and is worth keeping, and how much each book's margin varies by price | pending | — |
 
 ## Open Questions
 - [x] Gate setting: the research gives two equivalent options (keep the 40% market weight with a 3% threshold, or 20% with 5%), both near a raw 8-10% model edge. Decided 8 December 2026: the backtest decides between them.
 - [x] One-off backtest against historical match outcomes: accepted by the owner, 8 December 2026.
 - [x] Per-scan count of qualifying bets for four weeks: accepted by the owner, 8 December 2026.
-- [ ] Are Sky Bet and Paddy Power one price source? If so the owner has two independent prices, not three, and the 15-a-week target is harder [U].
+- [x] Sky Bet and Paddy Power share prices (owner-reported, 8 December 2026), except that Sky Bet is typically a little shorter on markets where it offers Super Sub. So the owner has two independent price sources, Bet365 and the Sky Bet / Paddy Power pair, not three; agreement between Sky Bet and Paddy Power is not confirmation. Where both offer a market and only Sky Bet's carries Super Sub, the two are different bets at different prices.
 - [x] Bet365 and Paddy Power rules. Owner-reported, 8 December 2026 (from the owner's experience; no clear published source, and not checked against rule pages):
   - Non-starters: Bet365 voids a player bet if he does not start; Paddy Power does not.
   - Extra time: not counted at Bet365 or Paddy Power. (Sky Bet: 90 minutes unless the market says "Including Extra Time" [F].)
@@ -78,8 +78,8 @@ We'll know we're right when **matchday scans produce 15 or more qualifying bets 
   - Treat the coverage lists as working rules that can change; the skill should say which rule it assumed for each fair price.
 - [x] UK Odds API seven-day trial: the owner agreed to run it, 8 December 2026. Start it only when the checks it feeds are ready, since the trial lasts seven days. First thing to establish: whether it returns Bet365 shots and fouls, which is the vendor's own untested claim.
 - [ ] Should the margin assumed on over-only props rise with price? The direction is supported on main markets [F]; on UK player props it is untested [U].
-- [ ] Do lower leagues offer softer prices net of their higher margins? Unproven [U]; the backtest can cover model accuracy there but not price softness.
-- [ ] YouTube transcripts could not be read. Can the owner supply captions for the two most relevant recordings (Smart Betting Club episode 88 and the Smart Bash 2026 panel)?
+- [x] Lower leagues: softer in the owner's experience (owner-reported, 8 December 2026; no source read confirms or denies it), but not a priority. Cover them where prices exist; do not build anything specifically for them.
+- [ ] YouTube transcripts could not be read by the research. The owner agreed to supply captions for the two most relevant recordings (Smart Betting Club episode 88 with Jeevan Jeyaratnam, and the Smart Bash 2026 panel); pending.
 
 ## Risks
 | Risk | Likelihood | Impact | Mitigation |
@@ -90,7 +90,7 @@ We'll know we're right when **matchday scans produce 15 or more qualifying bets 
 | Accounts restricted: 46.78% of restricted UK accounts were in profit [F]; sources disagree on whether small stakes help [U] | Medium | High | Out of scope by the owner's choice; revisit if a restriction occurs |
 | Measured constants for shots, shots on target and tackles rest on one partial season | Medium | Medium | Re-measure when more data is available; mark those stats as less secure |
 | Substitute and settlement rules are owner-reported, have no clear published source, and can change | Low to medium | Medium | State the assumed rule beside each fair price; the owner corrects it when a book changes |
-| The books' prices already reflect substitute promotions or shared feeds, so apparent gaps are not real | Medium | Medium | Same-minute price comparison in milestone 7 |
+| Only two independent price sources (Bet365, and Sky Bet / Paddy Power together), with Sky Bet shading Super Sub markets, so apparent gaps between books may be rule differences, not value | High | Medium | Separate fair price per settlement rule (milestone 2); never count Sky Bet and Paddy Power as two confirmations |
 | Remote betting duty rises on 1 April 2027 and may widen margins [S] | Low | Medium | Re-check assumed margins after that date |
 
 ---
