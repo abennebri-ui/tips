@@ -61,7 +61,7 @@ We'll know we're right when **matchday scans produce 15 or more qualifying bets 
 |---|---|---|---|---|
 | 1 | One gate | A bet passes on a single stated edge requirement, with the setting chosen by the milestone 3 backtest; scans stop returning empty because of stacked rules | pending | — |
 | 2 | Corrected fair prices | Fair odds for each stat use measured constants, match odds and realistic minutes, and differ by bookmaker where settlement rules differ | in-progress | `.claude/plans/statshub-value-finder-refinement.plan.md` |
-| 3 | Prices checked against outcomes | The owner can see, per stat and league tier, whether the fair probabilities are calibrated, and which to trust | pending | — |
+| 3 | Prices checked against outcomes | The owner can see, per stat and league tier, whether the fair probabilities are calibrated, and which to trust | in-progress | `.claude/plans/statshub-value-finder-refinement-m3-backtest.plan.md` |
 | 4 | Wider, better-aimed search | Each scan prices several times as many players and lines, starting from situations where prices are likely wrong, at the time of day prices are most actionable | pending | — |
 | 5 | Team props against a sharp price | Corners and cards bets are judged against Pinnacle and the exchange where StatsHub has them | pending | — |
 | 6 | Multiples and builders that can pass | Multiples and bet builders are offered when genuinely priced above fair, instead of never | pending | — |
