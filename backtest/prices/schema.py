@@ -6,9 +6,11 @@ One row per player, market and line in one match:
 
 ``match`` and ``team`` are StatsHub's names for the fixture ("Hull City v
 Manchester United") and the player's team; ``player`` is his name as StatsHub
-gives it. A bookmaker with no price is left blank. ``other`` is the best price
-among every other bookmaker listed, with its name in ``other_book``. Nothing
-computed after the match (averages, hit rates) is stored.
+gives it (``match`` may be StatsHub's match id instead, which is what the join
+reads). A bookmaker with no price is left blank. ``other`` is the best price
+on offer anywhere, the owner's three bookmakers included, with that
+bookmaker's name in ``other_book``. Nothing computed after the match
+(averages, hit rates) is stored.
 """
 
 from __future__ import annotations

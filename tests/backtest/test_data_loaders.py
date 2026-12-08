@@ -260,3 +260,16 @@ def test_a_missing_results_file_is_reported(tmp_path: Path) -> None:
         football_data.load_results(tmp_path, 2026)
     with pytest.raises(ValueError):
         football_data.load_results(tmp_path, 1999)
+
+
+def test_names_come_back_by_player_code_even_without_full_names(root: Path) -> None:
+    names = fpl.load_names(root, 2026)
+
+    assert names["player"].tolist() == [101, 102, 103]
+    assert names["web_name"].tolist() == ["One", "Two", "Three"]
+    assert names["first_name"].tolist() == ["", "", ""]
+
+
+def test_names_of_a_season_with_no_files_is_an_error(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError, match="no players file"):
+        fpl.load_names(tmp_path, 2026)

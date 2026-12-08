@@ -198,6 +198,17 @@ def load_player_matches(root: Path, season: int) -> pd.DataFrame:
     return out[PLAYER_COLUMNS].sort_values(["date", "match_id", "side"]).reset_index(drop=True)
 
 
+def load_names(root: Path, season: int) -> pd.DataFrame:
+    """Each player's code with his first, second and short names, for matching other sources."""
+    players = _table(root, season, "players")
+    if players.empty:
+        raise FileNotFoundError(f"no players file for {SEASONS[season]} under {root}")
+    out = pd.DataFrame({"player": players["player_code"], "web_name": players["web_name"]})
+    for column in ("first_name", "second_name"):
+        out[column] = players[column] if column in players.columns else ""
+    return out.drop_duplicates("player").reset_index(drop=True)
+
+
 def load_all(root: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Every season's matches and player rows, oldest first."""
     matches = pd.concat([load_matches(root, season) for season in SEASONS], ignore_index=True)

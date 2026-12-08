@@ -1,0 +1,196 @@
+"""The report tables are built from saved walk-forward rows."""
+
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from backtest import report, score
+
+
+def _rows(
+    model: str, p: float, hit_rate: float, matches: int = 40, stat: str = "shots"
+) -> pd.DataFrame:
+    """One line per match with a fixed fair chance and an exact hit rate."""
+    hits = np.zeros(matches, dtype=int)
+    hits[: round(hit_rate * matches)] = 1
+    return pd.DataFrame(
+        {
+            "match_id": np.arange(matches),
+            "player": 7,
+            "stat": stat,
+            "kind": "own",
+            "line": 0.5,
+            "model": model,
+            "p": p,
+            "hit": hits,
+            "started": True,
+            "season": 2026,
+        }
+    )
+
+
+def test_markdown_table_has_a_header_rule_and_one_line_per_row() -> None:
+    frame = pd.DataFrame({"stat": ["shots", "fouls"], "gap": [1.234, -0.5]})
+
+    text = report.markdown(frame)
+
+    lines = text.splitlines()
+    assert lines[0] == "| stat | gap |"
+    assert lines[1] == "| --- | ---: |"
+    assert lines[2] == "| shots | 1.23 |"
+    assert len(lines) == 4
+
+
+def test_markdown_writes_whole_numbers_without_decimals() -> None:
+    frame = pd.DataFrame({"n": [1200], "matches": [40.0]})
+
+    assert report.markdown(frame).splitlines()[2] == "| 1,200 | 40 |"
+
+
+def test_verdict_row_reports_the_gap_and_the_rule_verdict() -> None:
+    table = _rows("new", p=0.50, hit_rate=0.50)
+
+    row = report.verdict_row(table)
+
+    assert row["verdict"] == score.TRUST
+    assert row["gap"] == pytest.approx(0.0)
+    assert row["note"] == ""
+
+
+def test_verdict_row_says_when_a_failure_is_within_noise() -> None:
+    # 40 matches at 50%: one standard error is about 8 points, so a 5 point miss fails
+    # the 3 point rule and is still well inside two standard errors.
+    table = _rows("new", p=0.50, hit_rate=0.55)
+
+    row = report.verdict_row(table)
+
+    assert row["verdict"] == score.DO_NOT_TRUST
+    assert "noise" in row["note"]
+
+
+def test_verdict_row_has_no_noise_note_for_a_clear_failure() -> None:
+    table = _rows("new", p=0.50, hit_rate=0.75, matches=400)
+
+    row = report.verdict_row(table)
+
+    assert row["verdict"] == score.DO_NOT_TRUST
+    assert row["note"] == ""
+
+
+def test_same_lines_keeps_only_lines_every_model_priced() -> None:
+    new = _rows("new", 0.5, 0.5, matches=40)
+    old = _rows("v4", 0.4, 0.5, matches=30)
+
+    kept = report.same_lines(pd.concat([new, old]), ["match_id", "player", "stat", "line"])
+
+    assert kept.groupby("model").size().to_dict() == {"new": 30, "v4": 30}
+
+
+def test_player_sections_cover_models_lines_verdicts_and_seasons() -> None:
+    table = pd.concat([_rows("new", 0.5, 0.5), _rows("v4", 0.4, 0.5), _rows("position", 0.3, 0.5)])
+
+    sections = dict(report.player_sections(table))
+
+    assert set(sections) >= {
+        "Starters, own count: every model on the same lines",
+        "New prices by line (starters, own count)",
+        "Verdict by stat and kind of bet (new prices)",
+        "New prices by season (starters, own count)",
+    }
+    models = sections["Starters, own count: every model on the same lines"]
+    assert models["model"].tolist() == ["new", "position", "v4"]
+
+
+def test_team_sections_give_a_verdict_per_stat_and_tier() -> None:
+    table = _rows("new", 0.5, 0.5).assign(tier="Top five leagues")
+
+    sections = dict(report.team_sections(table))
+
+    verdicts = sections["Verdict by stat and league tier (new prices)"]
+    assert verdicts[["stat", "tier", "verdict"]].values.tolist() == [
+        ["shots", "Top five leagues", score.TRUST]
+    ]
+
+
+def test_build_writes_a_heading_for_every_section() -> None:
+    players = pd.concat([_rows("new", 0.5, 0.5), _rows("v4", 0.4, 0.5)])
+    teams = _rows("new", 0.5, 0.5).assign(tier="Championship")
+
+    text = report.build(players, teams)
+
+    assert text.startswith("# Fair price backtest: tables")
+    assert "## Premier League player props" in text
+    assert "## Team props by league tier" in text
+    assert "### Verdict by stat and league tier (new prices)" in text
+
+
+def _bets(matches: int = 40, per_match: int = 12) -> pd.DataFrame:
+    rng = np.random.default_rng(11)
+    size = matches * per_match
+    real = rng.uniform(0.3, 0.7, size)
+    return pd.DataFrame(
+        {
+            "match_id": np.repeat(np.arange(matches), per_match),
+            "date": np.repeat(pd.date_range("2026-11-01", periods=matches, freq="D"), per_match),
+            "player": np.tile(np.arange(per_match), matches),
+            "stat": "shots",
+            "line": 0.5,
+            "book": np.where(np.arange(size) % 2 == 0, "Bet365", "Sky Bet"),
+            "price": 0.95 / real,
+            "best": 1.0 / real,
+            "status": np.where(np.arange(size) % 10 == 9, "void: did not start", "bet"),
+            "p": np.clip(real + rng.normal(0, 0.05, size), 0.05, 0.95),
+            "hit": (rng.uniform(size=size) < real).astype(int),
+        }
+    )
+
+
+def test_price_sections_count_fates_and_measure_margin_only_on_bets_that_stood() -> None:
+    bets = _bets()
+
+    sections, note = report.price_sections(bets, assumed_margin=0.0)
+
+    tables = dict(sections)
+    fate = tables["What became of each pulled price"].set_index("book")
+    assert fate.loc["Bet365", "bet"] + fate.loc["Bet365", "void: did not start"] == 240
+    assert tables["Margin by bookmaker"]["n"].sum() == int((bets["status"] == "bet").sum())
+    assert "Market weight fitted on the earlier half" in note
+
+
+def test_price_sections_score_every_way_of_setting_a_chance() -> None:
+    sections, _ = report.price_sections(_bets(), assumed_margin=0.0)
+
+    scored = dict(sections)["Each chance scored on the same lines"]
+
+    assert scored["chance from"].tolist()[:2] == [
+        "new fair price",
+        "bookmaker's own price, as it stands",
+    ]
+    assert len(scored) == 3 + len(report.gate.CANDIDATES)
+
+
+def test_gate_table_has_a_line_per_setting_with_bets_a_week() -> None:
+    sections, _ = report.price_sections(_bets(), assumed_margin=0.0)
+
+    table = dict(sections)["Gate settings on the later half of the matches"]
+
+    assert table["setting"].tolist() == [setting.label for setting in report.gate.CANDIDATES]
+    assert (table["bets a week (10 matches)"] >= 0).all()
+
+
+def test_build_adds_the_price_half_only_when_bets_are_given() -> None:
+    players = pd.concat([_rows("new", 0.5, 0.5), _rows("v4", 0.4, 0.5)])
+    teams = _rows("new", 0.5, 0.5).assign(tier="Championship")
+
+    without = report.build(players, teams)
+    with_prices = report.build(players, teams, _bets(), 0.0)
+
+    assert "Bookmaker prices against results" not in without
+    assert "## Bookmaker prices against results" in with_prices
+
+
+def test_load_bets_needs_pulled_files(tmp_path) -> None:
+    with pytest.raises(FileNotFoundError, match="no pulled price files"):
+        report.load_bets(tmp_path, tmp_path / "x.pkl", tmp_path)
