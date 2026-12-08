@@ -1,12 +1,15 @@
 """One fair price per settlement rule.
 
-must_start   the player's own count; void if he does not start
-any_part     the player's own count; void only if he takes no part
-carry_over   the starter's count plus his replacement's after he goes off
-             (Super Sub at Sky Bet and Paddy Power, the equivalent at Bet365)
+Two things differ between bookmakers and markets:
 
-Which rule a bookmaker applies to a market is looked up in a table that holds
-the owner-reported coverage. The market's own marking on the day overrides it.
+  whose count      the player's own, or his own plus his replacement's after he
+                   goes off (Super Sub at Sky Bet and Paddy Power, the
+                   equivalent at Bet365), called carry-over here
+  if he is benched void unless he starts, or live as soon as he plays at all
+
+That gives four rules. Which one a bookmaker applies to a market is looked up
+in a table holding the owner-reported coverage. The market's own marking on the
+day overrides the table.
 """
 
 from __future__ import annotations
@@ -22,7 +25,16 @@ from fairprice.minutes import FULL_MATCH, MinutesDist
 class Rule(StrEnum):
     MUST_START = "must_start"
     ANY_PART = "any_part"
-    CARRY_OVER = "carry_over"
+    CARRY_OVER_MUST_START = "carry_over_must_start"
+    CARRY_OVER_ANY_PART = "carry_over_any_part"
+
+    @property
+    def carries_over(self) -> bool:
+        return self in (Rule.CARRY_OVER_MUST_START, Rule.CARRY_OVER_ANY_PART)
+
+    @property
+    def needs_start(self) -> bool:
+        return self in (Rule.MUST_START, Rule.CARRY_OVER_MUST_START)
 
 
 @dataclass(frozen=True)

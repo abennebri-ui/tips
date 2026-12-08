@@ -1,0 +1,1001 @@
+{
+ "meta": {
+  "version": "5.0-draft",
+  "generated": "2026-12-08",
+  "team_seasons_to": 2025,
+  "player_seasons_to": 2026,
+  "note": "season numbers: team data by start year, player data by end year"
+ },
+ "team": {
+  "shots": {
+   "venue_home": 1.1078,
+   "venue_away": 0.9027,
+   "shrink_k_for": 5.0,
+   "shrink_k_against": 5.0,
+   "half_life": 15.0,
+   "dispersion": 1.573,
+   "odds_c": -0.0096,
+   "odds_w": 0.6131,
+   "odds_sup": 0.2583,
+   "odds_total": 0.1581,
+   "test_rows": 23122,
+   "deviance_venue_only": 1.9791,
+   "deviance_base": 1.6219,
+   "deviance_with_odds": 1.5775,
+   "fit_seasons": "2014/15 to 2025/26",
+   "security": "secure",
+   "source": "football-data.co.uk mirror (xgabora/Club-Football-Match-Data-2000-2025), six leagues",
+   "sample": "23122 test rows"
+  },
+  "sot": {
+   "venue_home": 1.1039,
+   "venue_away": 0.9059,
+   "shrink_k_for": 5.0,
+   "shrink_k_against": 10.0,
+   "half_life": 15.0,
+   "dispersion": 1.104,
+   "odds_c": -0.0246,
+   "odds_w": 0.3465,
+   "odds_sup": 0.4576,
+   "odds_total": 0.4169,
+   "test_rows": 23122,
+   "deviance_venue_only": 1.3619,
+   "deviance_base": 1.2037,
+   "deviance_with_odds": 1.1647,
+   "fit_seasons": "2014/15 to 2025/26",
+   "security": "secure",
+   "source": "football-data.co.uk mirror (xgabora/Club-Football-Match-Data-2000-2025), six leagues",
+   "sample": "23122 test rows"
+  },
+  "corners": {
+   "venue_home": 1.1135,
+   "venue_away": 0.8981,
+   "shrink_k_for": 14.0,
+   "shrink_k_against": 14.0,
+   "half_life": 30.0,
+   "dispersion": 1.399,
+   "odds_c": -0.0148,
+   "odds_w": 0.4906,
+   "odds_sup": 0.3573,
+   "odds_total": 0.0808,
+   "test_rows": 23122,
+   "deviance_venue_only": 1.6075,
+   "deviance_base": 1.4879,
+   "deviance_with_odds": 1.4515,
+   "fit_seasons": "2014/15 to 2025/26",
+   "security": "secure",
+   "source": "football-data.co.uk mirror (xgabora/Club-Football-Match-Data-2000-2025), six leagues",
+   "sample": "23122 test rows"
+  },
+  "fouls": {
+   "venue_home": 0.985,
+   "venue_away": 1.0152,
+   "shrink_k_for": 10.0,
+   "shrink_k_against": 10.0,
+   "half_life": 15.0,
+   "dispersion": 1.041,
+   "odds_c": -0.0045,
+   "odds_w": 0.9374,
+   "odds_sup": -0.0311,
+   "odds_total": -0.2984,
+   "test_rows": 23122,
+   "deviance_venue_only": 1.1876,
+   "deviance_base": 1.0724,
+   "deviance_with_odds": 1.0651,
+   "fit_seasons": "2014/15 to 2025/26",
+   "security": "secure",
+   "source": "football-data.co.uk mirror (xgabora/Club-Football-Match-Data-2000-2025), six leagues",
+   "sample": "23122 test rows"
+  },
+  "yellows": {
+   "venue_home": 0.9307,
+   "venue_away": 1.0744,
+   "shrink_k_for": 45.0,
+   "shrink_k_against": 45.0,
+   "half_life": 30.0,
+   "dispersion": 0.9,
+   "odds_c": 0.0022,
+   "odds_w": 0.8057,
+   "odds_sup": -0.1365,
+   "odds_total": -0.5238,
+   "test_rows": 23122,
+   "deviance_venue_only": 1.057,
+   "deviance_base": 1.0383,
+   "deviance_with_odds": 1.0328,
+   "fit_seasons": "2014/15 to 2025/26",
+   "security": "secure",
+   "source": "football-data.co.uk mirror (xgabora/Club-Football-Match-Data-2000-2025), six leagues",
+   "sample": "23122 test rows"
+  }
+ },
+ "player": {
+  "shots": {
+   "shrink_k": 5.0,
+   "half_life": 10.0,
+   "dispersion": 1.14,
+   "dispersion_average_minutes": 1.19,
+   "venue_home": 1.0961,
+   "venue_away": 0.9124,
+   "position_per90": {
+    "ST": 2.4174,
+    "W": 1.7715,
+    "AM": 1.9969,
+    "CM": 0.9318,
+    "FB": 0.6465,
+    "CB": 0.4951,
+    "GK": 0.0029
+   },
+   "replacement_per90": {
+    "ST": 2.6977,
+    "W": 2.2563,
+    "AM": 2.3795,
+    "CM": 1.8004,
+    "FB": 1.1663,
+    "CB": 1.0651,
+    "GK": 0.0
+   },
+   "sub_multiplier": {
+    "ST": 1.252,
+    "W": 1.345,
+    "AM": 1.24,
+    "CM": 1.692,
+    "FB": 1.54,
+    "CB": 1.317,
+    "GK": 0.0
+   },
+   "starts_scored": 26840,
+   "deviance_position_only": 1.1142,
+   "deviance_best": 1.0532,
+   "seasons": "season end years 2025 to 2026",
+   "prior_shrink_k": 5.0,
+   "penalty_taker_add": 0.12,
+   "driver": {
+    "team_stat": "shots",
+    "view": "own"
+   },
+   "security": "less_secure",
+   "source": "FBref match logs (JaseZiv/worldfootballR_data), top five leagues",
+   "sample": "26840 starts, season end years 2025 to 2026"
+  },
+  "sot": {
+   "shrink_k": 10.0,
+   "half_life": 15.0,
+   "dispersion": 1.04,
+   "dispersion_average_minutes": 1.06,
+   "venue_home": 1.0979,
+   "venue_away": 0.9108,
+   "position_per90": {
+    "ST": 0.9432,
+    "W": 0.6185,
+    "AM": 0.7149,
+    "CM": 0.2513,
+    "FB": 0.1842,
+    "CB": 0.1343,
+    "GK": 0.0012
+   },
+   "replacement_per90": {
+    "ST": 1.0379,
+    "W": 0.7521,
+    "AM": 0.7824,
+    "CM": 0.5927,
+    "FB": 0.355,
+    "CB": 0.3068,
+    "GK": 0.0
+   },
+   "sub_multiplier": {
+    "ST": 1.257,
+    "W": 1.286,
+    "AM": 1.118,
+    "CM": 1.904,
+    "FB": 1.605,
+    "CB": 1.373,
+    "GK": 0.0
+   },
+   "starts_scored": 26840,
+   "deviance_position_only": 0.7351,
+   "deviance_best": 0.717,
+   "seasons": "season end years 2025 to 2026",
+   "prior_shrink_k": 10.0,
+   "penalty_taker_add": 0.12,
+   "driver": {
+    "team_stat": "sot",
+    "view": "own"
+   },
+   "security": "less_secure",
+   "source": "FBref match logs (JaseZiv/worldfootballR_data), top five leagues",
+   "sample": "26840 starts, season end years 2025 to 2026"
+  },
+  "tackles": {
+   "shrink_k": 8.0,
+   "half_life": 15.0,
+   "dispersion": 1.21,
+   "dispersion_average_minutes": 1.26,
+   "venue_home": 0.994,
+   "venue_away": 1.006,
+   "position_per90": {
+    "ST": 0.6761,
+    "W": 1.462,
+    "AM": 1.3894,
+    "CM": 2.1617,
+    "FB": 2.0483,
+    "CB": 1.5121,
+    "GK": 0.0292
+   },
+   "replacement_per90": {
+    "ST": 1.3603,
+    "W": 2.0375,
+    "AM": 1.8713,
+    "CM": 2.4417,
+    "FB": 2.5382,
+    "CB": 1.9022,
+    "GK": 0.0944
+   },
+   "sub_multiplier": {
+    "ST": 1.602,
+    "W": 1.414,
+    "AM": 1.266,
+    "CM": 1.235,
+    "FB": 1.293,
+    "CB": 1.255,
+    "GK": 2.86
+   },
+   "starts_scored": 26840,
+   "deviance_position_only": 1.2479,
+   "deviance_best": 1.2066,
+   "seasons": "season end years 2025 to 2026",
+   "prior_shrink_k": 8.0,
+   "penalty_taker_add": 0.0,
+   "driver": null,
+   "security": "less_secure",
+   "source": "FBref match logs (JaseZiv/worldfootballR_data), top five leagues",
+   "sample": "26840 starts, season end years 2025 to 2026"
+  },
+  "fouls": {
+   "shrink_k": 8.0,
+   "half_life": 30.0,
+   "dispersion": 1.04,
+   "dispersion_average_minutes": 1.05,
+   "venue_home": 0.9859,
+   "venue_away": 1.0143,
+   "position_per90": {
+    "ST": 1.2608,
+    "W": 1.1318,
+    "AM": 1.1769,
+    "CM": 1.3824,
+    "FB": 1.0502,
+    "CB": 0.9631,
+    "GK": 0.0176
+   },
+   "replacement_per90": {
+    "ST": 1.9996,
+    "W": 1.6554,
+    "AM": 1.7968,
+    "CM": 1.8664,
+    "FB": 1.4927,
+    "CB": 1.3841,
+    "GK": 0.0509
+   },
+   "sub_multiplier": {
+    "ST": 1.628,
+    "W": 1.465,
+    "AM": 1.527,
+    "CM": 1.387,
+    "FB": 1.348,
+    "CB": 1.342,
+    "GK": 2.403
+   },
+   "starts_scored": 98516,
+   "deviance_position_only": 1.1365,
+   "deviance_best": 1.0702,
+   "seasons": "season end years 2018 to 2026",
+   "prior_shrink_k": 8.0,
+   "penalty_taker_add": 0.0,
+   "driver": {
+    "team_stat": "fouls",
+    "view": "own"
+   },
+   "security": "secure",
+   "source": "FBref match logs (JaseZiv/worldfootballR_data), top five leagues",
+   "sample": "98516 starts, season end years 2018 to 2026"
+  },
+  "fouls_won": {
+   "shrink_k": 5.0,
+   "half_life": 30.0,
+   "dispersion": 1.06,
+   "dispersion_average_minutes": 1.1,
+   "venue_home": 1.015,
+   "venue_away": 0.9852,
+   "position_per90": {
+    "ST": 1.3931,
+    "W": 1.435,
+    "AM": 1.5566,
+    "CM": 1.2101,
+    "FB": 0.9502,
+    "CB": 0.6042,
+    "GK": 0.1266
+   },
+   "replacement_per90": {
+    "ST": 1.7457,
+    "W": 1.6668,
+    "AM": 1.7097,
+    "CM": 1.491,
+    "FB": 1.2341,
+    "CB": 0.8821,
+    "GK": 0.1018
+   },
+   "sub_multiplier": {
+    "ST": 1.203,
+    "W": 1.215,
+    "AM": 1.168,
+    "CM": 1.232,
+    "FB": 1.297,
+    "CB": 1.135,
+    "GK": 0.836
+   },
+   "starts_scored": 98516,
+   "deviance_position_only": 1.1922,
+   "deviance_best": 1.0845,
+   "seasons": "season end years 2018 to 2026",
+   "prior_shrink_k": 5.0,
+   "penalty_taker_add": 0.0,
+   "driver": {
+    "team_stat": "fouls",
+    "view": "opponent"
+   },
+   "security": "secure",
+   "source": "FBref match logs (JaseZiv/worldfootballR_data), top five leagues",
+   "sample": "98516 starts, season end years 2018 to 2026"
+  }
+ },
+ "minutes": {
+  "finish_shrink_k": 8.0,
+  "starter": {
+   "AM": {
+    "p_full": 0.3147,
+    "exit_minutes": [
+     41.3,
+     53.4,
+     58.2,
+     63.0,
+     68.0,
+     73.1,
+     78.0,
+     82.9,
+     87.9
+    ],
+    "exit_probs": [
+     0.073851,
+     0.02332,
+     0.084481,
+     0.141231,
+     0.147191,
+     0.149521,
+     0.143041,
+     0.121791,
+     0.115571
+    ],
+    "mean_minutes": 76.61,
+    "starts": 5631
+   },
+   "CB": {
+    "p_full": 0.8462,
+    "exit_minutes": [
+     37.4,
+     52.4,
+     58.2,
+     63.1,
+     68.1,
+     73.1,
+     78.2,
+     82.9,
+     87.9
+    ],
+    "exit_probs": [
+     0.23697,
+     0.04001,
+     0.06917,
+     0.09181,
+     0.09833,
+     0.10546,
+     0.12531,
+     0.12779,
+     0.10515
+    ],
+    "mean_minutes": 86.13,
+    "starts": 20968
+   },
+   "CM": {
+    "p_full": 0.5402,
+    "exit_minutes": [
+     40.2,
+     53.2,
+     58.2,
+     62.9,
+     68.1,
+     73.1,
+     78.0,
+     83.0,
+     87.9
+    ],
+    "exit_probs": [
+     0.10251,
+     0.03085,
+     0.08988,
+     0.13507,
+     0.12644,
+     0.13021,
+     0.14357,
+     0.13106,
+     0.11041
+    ],
+    "mean_minutes": 80.52,
+    "starts": 17905
+   },
+   "FB": {
+    "p_full": 0.632,
+    "exit_minutes": [
+     39.5,
+     52.8,
+     58.3,
+     62.9,
+     68.1,
+     73.1,
+     78.0,
+     82.9,
+     87.9
+    ],
+    "exit_probs": [
+     0.132961,
+     0.02694,
+     0.074171,
+     0.099051,
+     0.115211,
+     0.120601,
+     0.156892,
+     0.150402,
+     0.123771
+    ],
+    "mean_minutes": 82.45,
+    "starts": 17145
+   },
+   "GK": {
+    "p_full": 0.9874,
+    "exit_minutes": [
+     34.5,
+     53.6,
+     58.3,
+     62.6,
+     67.2,
+     73.0,
+     78.2,
+     83.4,
+     88.1
+    ],
+    "exit_probs": [
+     0.557509,
+     0.044249,
+     0.026549,
+     0.061949,
+     0.044249,
+     0.044249,
+     0.053099,
+     0.070799,
+     0.097348
+    ],
+    "mean_minutes": 89.52,
+    "starts": 8956
+   },
+   "ST": {
+    "p_full": 0.3472,
+    "exit_minutes": [
+     39.3,
+     53.6,
+     58.3,
+     63.0,
+     68.0,
+     73.0,
+     78.0,
+     82.9,
+     87.9
+    ],
+    "exit_probs": [
+     0.070709,
+     0.02397,
+     0.086999,
+     0.137579,
+     0.139699,
+     0.152938,
+     0.151088,
+     0.124599,
+     0.112419
+    ],
+    "mean_minutes": 77.25,
+    "starts": 11569
+   },
+   "W": {
+    "p_full": 0.3453,
+    "exit_minutes": [
+     40.5,
+     53.2,
+     58.3,
+     63.0,
+     68.1,
+     73.0,
+     78.0,
+     82.9,
+     87.9
+    ],
+    "exit_probs": [
+     0.08758,
+     0.02813,
+     0.09571,
+     0.13618,
+     0.13553,
+     0.1373,
+     0.13562,
+     0.13104,
+     0.11291
+    ],
+    "mean_minutes": 76.79,
+    "starts": 16342
+   }
+  },
+  "bench": {
+   "AM": {
+    "minutes": [
+     2.5,
+     8.0,
+     13.1,
+     18.0,
+     23.0,
+     27.9,
+     38.1,
+     58.8
+    ],
+    "probs": [
+     0.131471,
+     0.135271,
+     0.149091,
+     0.150722,
+     0.141771,
+     0.127131,
+     0.150992,
+     0.01355
+    ],
+    "mean_minutes": 19.43,
+    "appearances": 3689,
+    "p_appear": 0.5
+   },
+   "CB": {
+    "minutes": [
+     2.5,
+     8.1,
+     12.9,
+     17.9,
+     22.9,
+     27.7,
+     40.9,
+     63.6
+    ],
+    "probs": [
+     0.153302,
+     0.147451,
+     0.118541,
+     0.111721,
+     0.098081,
+     0.078271,
+     0.216632,
+     0.076001
+    ],
+    "mean_minutes": 23.23,
+    "appearances": 3079,
+    "p_appear": 0.5
+   },
+   "CM": {
+    "minutes": [
+     2.6,
+     8.0,
+     13.0,
+     18.0,
+     23.0,
+     27.9,
+     38.4,
+     62.0
+    ],
+    "probs": [
+     0.135999,
+     0.141289,
+     0.142049,
+     0.133099,
+     0.128689,
+     0.128689,
+     0.166118,
+     0.02407
+    ],
+    "mean_minutes": 20.16,
+    "appearances": 7934,
+    "p_appear": 0.5
+   },
+   "FB": {
+    "minutes": [
+     2.7,
+     8.1,
+     13.0,
+     18.0,
+     22.9,
+     28.0,
+     39.7,
+     62.4
+    ],
+    "probs": [
+     0.14565,
+     0.15411,
+     0.15118,
+     0.12156,
+     0.10675,
+     0.10399,
+     0.17705,
+     0.03971
+    ],
+    "mean_minutes": 20.63,
+    "appearances": 6145,
+    "p_appear": 0.5
+   },
+   "GK": {
+    "minutes": [
+     2.2,
+     6.4,
+     12.3,
+     18.0,
+     23.2,
+     27.8,
+     42.3,
+     62.8
+    ],
+    "probs": [
+     0.082569,
+     0.064219,
+     0.064219,
+     0.02752,
+     0.055049,
+     0.055049,
+     0.321097,
+     0.330277
+    ],
+    "mean_minutes": 39.03,
+    "appearances": 109,
+    "p_appear": 0.5
+   },
+   "ST": {
+    "minutes": [
+     2.7,
+     8.1,
+     13.0,
+     18.0,
+     23.0,
+     27.9,
+     37.8,
+     63.3
+    ],
+    "probs": [
+     0.132211,
+     0.134911,
+     0.146091,
+     0.151612,
+     0.140051,
+     0.133621,
+     0.146341,
+     0.01516
+    ],
+    "mean_minutes": 19.49,
+    "appearances": 7783,
+    "p_appear": 0.5
+   },
+   "W": {
+    "minutes": [
+     2.6,
+     8.1,
+     13.0,
+     18.0,
+     23.0,
+     28.0,
+     38.0,
+     60.3
+    ],
+    "probs": [
+     0.136141,
+     0.132041,
+     0.145371,
+     0.139781,
+     0.131291,
+     0.135401,
+     0.158902,
+     0.02107
+    ],
+    "mean_minutes": 19.95,
+    "appearances": 10724,
+    "p_appear": 0.5
+   }
+  },
+  "security": "secure",
+  "source": "FBref match logs (JaseZiv/worldfootballR_data), top five leagues",
+  "sample": "98516 starts, 39463 sub appearances, season end years 2023 to 2026"
+ },
+ "cards": {
+  "given_fouls": {
+   "AM": [
+    0.0407,
+    0.1531,
+    0.2367,
+    0.2912
+   ],
+   "CB": [
+    0.0445,
+    0.2448,
+    0.3697,
+    0.441
+   ],
+   "CM": [
+    0.0479,
+    0.2299,
+    0.32,
+    0.3898
+   ],
+   "FB": [
+    0.0326,
+    0.2204,
+    0.3125,
+    0.3853
+   ],
+   "GK": [
+    0.0515,
+    0.0515,
+    0.0515,
+    0.0515
+   ],
+   "ST": [
+    0.0417,
+    0.1268,
+    0.1987,
+    0.2717
+   ],
+   "W": [
+    0.0358,
+    0.1517,
+    0.2486,
+    0.3199
+   ]
+  },
+  "carded_per_start": {
+   "AM": 0.1362,
+   "CB": 0.1972,
+   "CM": 0.2149,
+   "FB": 0.1743,
+   "GK": 0.0597,
+   "ST": 0.124,
+   "W": 0.1352
+  },
+  "reference_cards_per_game": 4.405,
+  "referee_shrink_k": 80.0,
+  "security": "secure",
+  "source": "FBref match logs (JaseZiv/worldfootballR_data), top five leagues",
+  "sample": "98516 starts, season end years 2023 to 2026"
+ },
+ "settlement": [
+  {
+   "bookmaker": "Bet365",
+   "competition": "premier_league",
+   "market": "*",
+   "rule": "carry_over_must_start",
+   "source": "owner-reported, 8 Dec 2026"
+  },
+  {
+   "bookmaker": "Bet365",
+   "competition": "la_liga",
+   "market": "shots",
+   "rule": "carry_over_must_start",
+   "source": "owner-reported, 8 Dec 2026"
+  },
+  {
+   "bookmaker": "Bet365",
+   "competition": "la_liga",
+   "market": "sot",
+   "rule": "carry_over_must_start",
+   "source": "owner-reported, 8 Dec 2026"
+  },
+  {
+   "bookmaker": "Bet365",
+   "competition": "serie_a",
+   "market": "shots",
+   "rule": "carry_over_must_start",
+   "source": "owner-reported, 8 Dec 2026"
+  },
+  {
+   "bookmaker": "Bet365",
+   "competition": "serie_a",
+   "market": "sot",
+   "rule": "carry_over_must_start",
+   "source": "owner-reported, 8 Dec 2026"
+  },
+  {
+   "bookmaker": "Bet365",
+   "competition": "bundesliga",
+   "market": "shots",
+   "rule": "carry_over_must_start",
+   "source": "owner-reported, 8 Dec 2026"
+  },
+  {
+   "bookmaker": "Bet365",
+   "competition": "bundesliga",
+   "market": "sot",
+   "rule": "carry_over_must_start",
+   "source": "owner-reported, 8 Dec 2026"
+  },
+  {
+   "bookmaker": "Bet365",
+   "competition": "ligue_1",
+   "market": "shots",
+   "rule": "carry_over_must_start",
+   "source": "owner-reported, 8 Dec 2026"
+  },
+  {
+   "bookmaker": "Bet365",
+   "competition": "ligue_1",
+   "market": "sot",
+   "rule": "carry_over_must_start",
+   "source": "owner-reported, 8 Dec 2026"
+  },
+  {
+   "bookmaker": "Bet365",
+   "competition": "*",
+   "market": "*",
+   "rule": "must_start",
+   "source": "owner-reported, 8 Dec 2026"
+  },
+  {
+   "bookmaker": "Sky Bet",
+   "competition": "premier_league",
+   "market": "*",
+   "rule": "carry_over_any_part",
+   "source": "owner-reported, 8 Dec 2026"
+  },
+  {
+   "bookmaker": "Sky Bet",
+   "competition": "la_liga",
+   "market": "*",
+   "rule": "carry_over_any_part",
+   "source": "owner-reported, 8 Dec 2026"
+  },
+  {
+   "bookmaker": "Sky Bet",
+   "competition": "serie_a",
+   "market": "*",
+   "rule": "carry_over_any_part",
+   "source": "owner-reported, 8 Dec 2026"
+  },
+  {
+   "bookmaker": "Sky Bet",
+   "competition": "bundesliga",
+   "market": "*",
+   "rule": "carry_over_any_part",
+   "source": "owner-reported, 8 Dec 2026"
+  },
+  {
+   "bookmaker": "Sky Bet",
+   "competition": "ligue_1",
+   "market": "*",
+   "rule": "carry_over_any_part",
+   "source": "owner-reported, 8 Dec 2026"
+  },
+  {
+   "bookmaker": "Sky Bet",
+   "competition": "championship",
+   "market": "*",
+   "rule": "carry_over_any_part",
+   "source": "Sky Bet help page; markets not read"
+  },
+  {
+   "bookmaker": "Sky Bet",
+   "competition": "league_one",
+   "market": "*",
+   "rule": "carry_over_any_part",
+   "source": "Sky Bet help page; markets not read"
+  },
+  {
+   "bookmaker": "Sky Bet",
+   "competition": "league_two",
+   "market": "*",
+   "rule": "carry_over_any_part",
+   "source": "Sky Bet help page; markets not read"
+  },
+  {
+   "bookmaker": "Sky Bet",
+   "competition": "champions_league",
+   "market": "*",
+   "rule": "carry_over_any_part",
+   "source": "Sky Bet help page; markets not read"
+  },
+  {
+   "bookmaker": "Sky Bet",
+   "competition": "europa_league",
+   "market": "*",
+   "rule": "carry_over_any_part",
+   "source": "Sky Bet help page; markets not read"
+  },
+  {
+   "bookmaker": "Sky Bet",
+   "competition": "conference_league",
+   "market": "*",
+   "rule": "carry_over_any_part",
+   "source": "Sky Bet help page; markets not read"
+  },
+  {
+   "bookmaker": "Sky Bet",
+   "competition": "fa_cup",
+   "market": "*",
+   "rule": "carry_over_any_part",
+   "source": "Sky Bet help page; markets not read"
+  },
+  {
+   "bookmaker": "Sky Bet",
+   "competition": "efl_cup",
+   "market": "*",
+   "rule": "carry_over_any_part",
+   "source": "Sky Bet help page; markets not read"
+  },
+  {
+   "bookmaker": "Sky Bet",
+   "competition": "scottish_premiership",
+   "market": "*",
+   "rule": "carry_over_any_part",
+   "source": "Sky Bet help page; markets not read"
+  },
+  {
+   "bookmaker": "Sky Bet",
+   "competition": "*",
+   "market": "*",
+   "rule": "any_part",
+   "source": "Sky Bet rules, search summary only"
+  },
+  {
+   "bookmaker": "Paddy Power",
+   "competition": "premier_league",
+   "market": "*",
+   "rule": "carry_over_any_part",
+   "source": "owner-reported, 8 Dec 2026"
+  },
+  {
+   "bookmaker": "Paddy Power",
+   "competition": "*",
+   "market": "*",
+   "rule": "any_part",
+   "source": "owner-reported, 8 Dec 2026"
+  }
+ ],
+ "assumptions": {
+  "one_sided_margin": {
+   "value": 0.07,
+   "basis": "carried over from rules v4; whether it rises with price is an open question"
+  },
+  "p_appear_if_benched": {
+   "value": 0.5,
+   "basis": "about 4.2 substitutions among 8 outfield bench players; the match logs do not list unused substitutes, so this is not measured"
+  },
+  "prior_shrink_k": {
+   "value": "same as shrink_k",
+   "basis": "weight of last season's rate against the position average; not yet measured"
+  },
+  "opponent_elasticity": {
+   "value": 1.0,
+   "basis": "research found 0.83 to 1.15 across six stats; 1 used until the backtest"
+  },
+  "penalty_taker_add": {
+   "value": 0.12,
+   "basis": "one hobbyist repository (jnbrooker/football-pred); off unless asked for"
+  },
+  "referee_shrink_k": {
+   "value": 80.0,
+   "basis": "research section 8: about 80 matches for half weight on a referee's card rate"
+  }
+ }
+}

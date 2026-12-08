@@ -1,0 +1,136 @@
+"""The shipped constants file loads, is complete, and bad files are refused."""
+
+import copy
+import json
+
+import pytest
+
+from fairprice import constants as shipped
+from fairprice.settlement import Rule, lookup_rule
+
+pytestmark = pytest.mark.unit
+
+TEAM_STATS = {"shots", "sot", "corners", "fouls", "yellows"}
+PLAYER_STATS = {"shots", "sot", "tackles", "fouls", "fouls_won"}
+OUTFIELD = {"ST", "W", "AM", "CM", "FB", "CB"}
+
+
+@pytest.fixture(scope="module")
+def raw() -> dict:
+    with shipped.DEFAULT_PATH.open(encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def test_shipped_file_has_every_stat_and_position() -> None:
+    constants = shipped.load()
+
+    assert set(constants.team) == TEAM_STATS
+    assert set(constants.player) == PLAYER_STATS
+    assert set(constants.minutes.starter) >= OUTFIELD
+    assert set(constants.cards.given_fouls) >= OUTFIELD
+    for stat in PLAYER_STATS:
+        assert set(constants.player[stat].position_per90) >= OUTFIELD
+
+
+def test_shipped_values_match_the_measurements() -> None:
+    constants = shipped.load()
+
+    assert constants.team["shots"].venue_home == pytest.approx(1.1078, abs=1e-4)
+    assert constants.minutes.starter["ST"].p_full == pytest.approx(0.3472, abs=1e-4)
+    assert constants.player["shots"].position_per90["ST"] == pytest.approx(2.4174, abs=1e-4)
+    assert constants.cards.reference_cards_per_game == pytest.approx(4.405, abs=1e-3)
+
+
+def test_every_block_states_its_source_and_security(raw: dict) -> None:
+    blocks = [*raw["team"].values(), *raw["player"].values(), raw["minutes"], raw["cards"]]
+
+    for block in blocks:
+        assert block["source"]
+        assert block["security"] in ("secure", "less_secure")
+    for assumption in raw["assumptions"].values():
+        assert assumption["basis"]
+
+
+def test_probability_tables_sum_to_one_after_loading() -> None:
+    constants = shipped.load()
+
+    for row in constants.minutes.starter.values():
+        assert sum(row.exit_probs) == pytest.approx(1.0, abs=1e-9)
+    for bench in constants.minutes.bench.values():
+        assert sum(bench.probs) == pytest.approx(1.0, abs=1e-9)
+
+
+def test_drivers_point_at_team_stats_that_exist() -> None:
+    constants = shipped.load()
+
+    assert constants.drivers["tackles"] is None
+    assert constants.drivers["fouls_won"].view == "opponent"
+    for driver in constants.drivers.values():
+        if driver is not None:
+            assert driver.team_stat in constants.team
+
+
+@pytest.mark.parametrize(
+    ("bookmaker", "competition", "market", "expected"),
+    [
+        ("Bet365", "premier_league", "tackles", Rule.CARRY_OVER_MUST_START),
+        ("Bet365", "la_liga", "shots", Rule.CARRY_OVER_MUST_START),
+        ("Bet365", "la_liga", "tackles", Rule.MUST_START),
+        ("Bet365", "eredivisie", "shots", Rule.MUST_START),
+        ("Sky Bet", "serie_a", "fouls", Rule.CARRY_OVER_ANY_PART),
+        ("Sky Bet", "eredivisie", "shots", Rule.ANY_PART),
+        ("Paddy Power", "premier_league", "shots", Rule.CARRY_OVER_ANY_PART),
+        ("Paddy Power", "la_liga", "shots", Rule.ANY_PART),
+    ],
+)
+def test_shipped_settlement_table(
+    bookmaker: str, competition: str, market: str, expected: Rule
+) -> None:
+    rule, source = lookup_rule(bookmaker, competition, market, shipped.load().rules)
+
+    assert rule is expected
+    assert source
+
+
+def test_missing_key_is_refused(raw: dict) -> None:
+    broken = copy.deepcopy(raw)
+    del broken["team"]["shots"]["dispersion"]
+
+    with pytest.raises(ValueError, match="dispersion"):
+        shipped.parse(broken)
+
+
+def test_missing_block_is_refused(raw: dict) -> None:
+    broken = {key: value for key, value in raw.items() if key != "cards"}
+
+    with pytest.raises(ValueError, match="cards"):
+        shipped.parse(broken)
+
+
+def test_implausible_value_is_refused(raw: dict) -> None:
+    broken = copy.deepcopy(raw)
+    broken["team"]["shots"]["venue_home"] = 11.0
+
+    with pytest.raises(ValueError, match="plausible"):
+        shipped.parse(broken)
+
+
+def test_probabilities_that_do_not_add_up_are_refused(raw: dict) -> None:
+    broken = copy.deepcopy(raw)
+    broken["minutes"]["starter"]["ST"]["exit_probs"][0] += 0.2
+
+    with pytest.raises(ValueError, match="add up"):
+        shipped.parse(broken)
+
+
+def test_unknown_driver_view_is_refused(raw: dict) -> None:
+    broken = copy.deepcopy(raw)
+    broken["player"]["shots"]["driver"]["view"] = "sideways"
+
+    with pytest.raises(ValueError, match="view"):
+        shipped.parse(broken)
+
+
+def test_missing_file_is_reported(tmp_path) -> None:
+    with pytest.raises(FileNotFoundError, match="constants file not found"):
+        shipped.load(tmp_path / "nowhere.json")

@@ -73,15 +73,23 @@ class TeamMean:
         """How far this match lifts or lowers the team against its usual level."""
         return self.mean / self.usual
 
+    @property
+    def opponent_view_factor(self) -> float:
+        """This team's count relative to what an average side makes against its opponent.
 
-def strength_ratio(
+        Used for stats a player draws from the other team, such as fouls won.
+        """
+        return self.mean / (self.league_avg * self.ratio_against)
+
+
+def raw_ratio(
     history: Sequence[TeamMatch],
     league_avg: float,
     constants: TeamStatConstants,
     *,
     side: str,
-) -> float:
-    """Recency-weighted, shrunk ratio of a team's counts to the league's.
+) -> tuple[float, float]:
+    """Recency-weighted ratio of a team's counts to the league's, and its weighted sample.
 
     side "made": what the team produces, each match divided by the venue factor
     it played under. side "conceded": what it allows, divided by the venue
@@ -92,20 +100,31 @@ def strength_ratio(
     if not math.isfinite(league_avg) or league_avg <= 0:
         raise ValueError(f"league average must be positive, got {league_avg!r}")
     if not history:
-        return 1.0
+        return 1.0, 0.0
     weights = recency_weights(len(history), constants.half_life)
     if side == "made":
         counts = np.array([m.made for m in history], dtype=float)
         venues = np.array([constants.venue(m.at_home) for m in history], dtype=float)
-        shrink_k = constants.shrink_k_for
     else:
         counts = np.array([m.conceded for m in history], dtype=float)
         venues = np.array([constants.venue(not m.at_home) for m in history], dtype=float)
-        shrink_k = constants.shrink_k_against
     if np.any(counts < 0) or not np.all(np.isfinite(counts)):
         raise ValueError("match counts must be finite and not negative")
     ratio = float((weights * counts).sum() / (weights * venues * league_avg).sum())
-    return shrink_ratio(ratio, float(weights.sum()), shrink_k)
+    return ratio, float(weights.sum())
+
+
+def strength_ratio(
+    history: Sequence[TeamMatch],
+    league_avg: float,
+    constants: TeamStatConstants,
+    *,
+    side: str,
+) -> float:
+    """The raw ratio shrunk toward 1 by the stat's shrink constant."""
+    ratio, sample = raw_ratio(history, league_avg, constants, side=side)
+    shrink_k = constants.shrink_k_for if side == "made" else constants.shrink_k_against
+    return shrink_ratio(ratio, sample, shrink_k)
 
 
 def odds_multiplier(odds: MatchOdds, constants: TeamStatConstants) -> float:

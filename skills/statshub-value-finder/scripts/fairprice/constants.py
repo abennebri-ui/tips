@@ -1,0 +1,208 @@
+"""Load and check the measured constants that sit beside this file.
+
+Every number the pricing uses comes from constants.json, written by the
+measurement scripts with its source, sample and a security mark. Nothing is
+hard-coded in the pricing modules.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from fairprice.minutes import BenchMinutes, MinutesConstants, PositionMinutes
+from fairprice.player_mean import PlayerStatConstants
+from fairprice.settlement import Rule, RuleEntry
+from fairprice.team_mean import TeamStatConstants
+
+DEFAULT_PATH = Path(__file__).with_name("constants.json")
+VENUE_RANGE = (0.5, 1.5)
+DISPERSION_RANGE = (0.5, 3.0)
+VIEWS = ("own", "opponent")
+PROBABILITY_TOLERANCE = 1e-3
+
+
+@dataclass(frozen=True)
+class Driver:
+    """Which team stat moves a player stat in a given match, and from whose side."""
+
+    team_stat: str
+    view: str
+
+
+@dataclass(frozen=True)
+class CardConstants:
+    given_fouls: Mapping[str, tuple[float, ...]]
+    reference_cards_per_game: float
+    referee_shrink_k: float
+    security: str
+
+
+@dataclass(frozen=True)
+class Assumptions:
+    """Values no data in hand could measure; stated so they can be challenged."""
+
+    one_sided_margin: float
+    p_appear_if_benched: float
+
+
+@dataclass(frozen=True)
+class Constants:
+    version: str
+    generated: str
+    team: Mapping[str, TeamStatConstants]
+    player: Mapping[str, PlayerStatConstants]
+    drivers: Mapping[str, Driver | None]
+    minutes: MinutesConstants
+    cards: CardConstants
+    rules: tuple[RuleEntry, ...]
+    assumptions: Assumptions
+
+
+def _require(block: Mapping[str, Any], key: str, where: str) -> Any:
+    if key not in block:
+        raise ValueError(f"constants file is missing '{key}' in {where}")
+    return block[key]
+
+
+def _in_range(value: float, bounds: tuple[float, float], name: str) -> float:
+    if not bounds[0] <= value <= bounds[1]:
+        raise ValueError(f"{name} = {value} is outside the plausible range {bounds}")
+    return float(value)
+
+
+def _probabilities(values: Sequence[float], where: str) -> tuple[float, ...]:
+    """Check a rounded probability list adds up, then remove the rounding error."""
+    total = float(sum(values))
+    if any(v < 0 for v in values) or abs(total - 1.0) > PROBABILITY_TOLERANCE:
+        raise ValueError(f"{where} probabilities do not add up to 1")
+    return tuple(float(v) / total for v in values)
+
+
+def _team(stat: str, block: Mapping[str, Any]) -> TeamStatConstants:
+    where = f"team.{stat}"
+    return TeamStatConstants(
+        venue_home=_in_range(_require(block, "venue_home", where), VENUE_RANGE, f"{where}.venue"),
+        venue_away=_in_range(_require(block, "venue_away", where), VENUE_RANGE, f"{where}.venue"),
+        shrink_k_for=float(_require(block, "shrink_k_for", where)),
+        shrink_k_against=float(_require(block, "shrink_k_against", where)),
+        half_life=float(_require(block, "half_life", where)),
+        dispersion=_in_range(
+            _require(block, "dispersion", where), DISPERSION_RANGE, f"{where}.dispersion"
+        ),
+        odds_c=float(_require(block, "odds_c", where)),
+        odds_w=float(_require(block, "odds_w", where)),
+        odds_sup=float(_require(block, "odds_sup", where)),
+        odds_total=float(_require(block, "odds_total", where)),
+        security=str(_require(block, "security", where)),
+    )
+
+
+def _player(stat: str, block: Mapping[str, Any]) -> PlayerStatConstants:
+    where = f"player.{stat}"
+    return PlayerStatConstants(
+        shrink_k=float(_require(block, "shrink_k", where)),
+        half_life=float(_require(block, "half_life", where)),
+        dispersion=_in_range(
+            _require(block, "dispersion", where), DISPERSION_RANGE, f"{where}.dispersion"
+        ),
+        position_per90=dict(_require(block, "position_per90", where)),
+        replacement_per90=dict(_require(block, "replacement_per90", where)),
+        sub_multiplier=dict(_require(block, "sub_multiplier", where)),
+        prior_shrink_k=float(_require(block, "prior_shrink_k", where)),
+        penalty_taker_add=float(block.get("penalty_taker_add", 0.0)),
+        security=str(_require(block, "security", where)),
+    )
+
+
+def _driver(stat: str, block: Mapping[str, Any]) -> Driver | None:
+    raw = block.get("driver")
+    if raw is None:
+        return None
+    driver = Driver(str(_require(raw, "team_stat", f"player.{stat}.driver")), str(raw["view"]))
+    if driver.view not in VIEWS:
+        raise ValueError(f"player.{stat}.driver.view must be one of {VIEWS}")
+    return driver
+
+
+def _minutes(block: Mapping[str, Any]) -> MinutesConstants:
+    starter = {
+        position: PositionMinutes(
+            float(row["p_full"]),
+            tuple(row["exit_minutes"]),
+            _probabilities(row["exit_probs"], f"minutes.starter.{position}"),
+        )
+        for position, row in _require(block, "starter", "minutes").items()
+    }
+    bench = {
+        position: BenchMinutes(
+            float(row["p_appear"]),
+            tuple(row["minutes"]),
+            _probabilities(row["probs"], f"minutes.bench.{position}"),
+        )
+        for position, row in _require(block, "bench", "minutes").items()
+    }
+    for position, row in starter.items():
+        if not 0 <= row.p_full <= 1:
+            raise ValueError(f"minutes.starter.{position}.p_full must be between 0 and 1")
+    return MinutesConstants(starter, bench, float(_require(block, "finish_shrink_k", "minutes")))
+
+
+def _cards(block: Mapping[str, Any]) -> CardConstants:
+    return CardConstants(
+        given_fouls={
+            position: tuple(float(v) for v in values)
+            for position, values in _require(block, "given_fouls", "cards").items()
+        },
+        reference_cards_per_game=float(_require(block, "reference_cards_per_game", "cards")),
+        referee_shrink_k=float(_require(block, "referee_shrink_k", "cards")),
+        security=str(_require(block, "security", "cards")),
+    )
+
+
+def parse(raw: Mapping[str, Any]) -> Constants:
+    """Turn the decoded JSON into checked, immutable constants."""
+    meta = _require(raw, "meta", "the file")
+    players = _require(raw, "player", "the file")
+    assumptions = _require(raw, "assumptions", "the file")
+    return Constants(
+        version=str(_require(meta, "version", "meta")),
+        generated=str(_require(meta, "generated", "meta")),
+        team={
+            stat: _team(stat, block) for stat, block in _require(raw, "team", "the file").items()
+        },
+        player={stat: _player(stat, block) for stat, block in players.items()},
+        drivers={stat: _driver(stat, block) for stat, block in players.items()},
+        minutes=_minutes(_require(raw, "minutes", "the file")),
+        cards=_cards(_require(raw, "cards", "the file")),
+        rules=tuple(
+            RuleEntry(
+                str(row["bookmaker"]),
+                str(row["competition"]),
+                str(row["market"]),
+                Rule(row["rule"]),
+                str(row.get("source", "owner-reported")),
+            )
+            for row in _require(raw, "settlement", "the file")
+        ),
+        assumptions=Assumptions(
+            one_sided_margin=float(
+                _require(assumptions, "one_sided_margin", "assumptions")["value"]
+            ),
+            p_appear_if_benched=float(
+                _require(assumptions, "p_appear_if_benched", "assumptions")["value"]
+            ),
+        ),
+    )
+
+
+def load(path: Path | None = None) -> Constants:
+    """Read constants.json (the copy beside this file unless a path is given)."""
+    source = DEFAULT_PATH if path is None else path
+    if not source.exists():
+        raise FileNotFoundError(f"constants file not found at {source}")
+    with source.open(encoding="utf-8") as handle:
+        return parse(json.load(handle))

@@ -7,9 +7,9 @@ from fairprice.minutes import MinutesConstants, certain, starter_minutes
 from fairprice.settlement import Rule, RuleEntry, any_part, carry_over, lookup_rule, must_start
 
 TABLE = (
-    RuleEntry("Bet365", "premier_league", "*", Rule.CARRY_OVER),
+    RuleEntry("Bet365", "premier_league", "*", Rule.CARRY_OVER_MUST_START),
     RuleEntry("Bet365", "*", "*", Rule.MUST_START),
-    RuleEntry("Paddy Power", "premier_league", "*", Rule.CARRY_OVER),
+    RuleEntry("Paddy Power", "premier_league", "*", Rule.CARRY_OVER_ANY_PART),
     RuleEntry("Paddy Power", "*", "*", Rule.ANY_PART),
 )
 
@@ -72,7 +72,7 @@ def test_negative_rates_are_rejected() -> None:
 
 @pytest.mark.unit
 def test_lookup_returns_the_owner_reported_rule_and_first_match_wins() -> None:
-    assert lookup_rule("bet365", "premier_league", "shots", TABLE)[0] is Rule.CARRY_OVER
+    assert lookup_rule("bet365", "premier_league", "shots", TABLE)[0] is Rule.CARRY_OVER_MUST_START
     assert lookup_rule("Bet365", "championship", "tackles", TABLE)[0] is Rule.MUST_START
     assert lookup_rule("Paddy Power", "la_liga", "shots", TABLE) == (
         Rule.ANY_PART,
@@ -92,3 +92,9 @@ def test_rule_stated_on_the_market_overrides_the_table() -> None:
 def test_unknown_bookmaker_is_an_error_not_a_guess() -> None:
     with pytest.raises(ValueError, match="no settlement rule"):
         lookup_rule("Betfred", "premier_league", "shots", TABLE)
+
+
+@pytest.mark.unit
+def test_rules_know_what_they_carry_and_require() -> None:
+    assert Rule.CARRY_OVER_ANY_PART.carries_over and not Rule.CARRY_OVER_ANY_PART.needs_start
+    assert Rule.MUST_START.needs_start and not Rule.MUST_START.carries_over
