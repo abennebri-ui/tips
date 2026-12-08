@@ -1,0 +1,11 @@
+# downloaded match data and derived caches (about 1 GB; re-downloadable)
+/data/
+/backtest/results/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+/dist/
