@@ -187,7 +187,8 @@ def gate_note(decision: dict[str, object], weight_on_all: float) -> str:
     return (
         f"Market weight fitted on the earlier half ({decision['first_half_lines']:,} lines): "
         f"{decision['fitted_weight']:.2f}. Setting nearer to it: {decision['chosen']}. "
-        f"On the later half ({decision['second_half_lines']:,} lines) it is {accepted} by the rule. "
+        f"On the later half ({decision['second_half_lines']:,} lines) it is {accepted} "
+        "by the rule. "
         f"On every line together the fitted weight is {weight_on_all:.2f} "
         "(not part of the rule: it has seen the lines it is scored on)."
     )
