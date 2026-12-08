@@ -249,3 +249,20 @@ The pull took about 24 helper runs on the smallest model, roughly 4.8 million to
 3. **Never bet a player at Sky Bet or Paddy Power before line-ups.**
 4. **Prefer Bet365** where the three quote the same line; it was the best of the three on two lines in three.
 5. **Add the league-level drift correction** to the fair price and check it on matches after 8 December.
+
+## The gate adopted (milestone 1, 8 December 2026)
+
+The owner chose the market-heavy gate. It is now the only edge test in the skill, and the pricing command works it out.
+
+- **Final chance** = 0.9 x market chance + 0.1 x model chance [owner's decision; the weight that fits the 40 matches is 0.93, 95% interval 0.65 to 1.0, M].
+- **Market chance, over-only prices**: the best price at the other bookmakers, with the margin taken off as a power, (1 / price)^1.07. The power is fitted to the 2,387 lines (95% interval 1.02 to 1.115) and takes about 2% off at 1.4, 5% at 2.0 and 9% at 4.0, which is the shape the price bands showed [M]. It replaces the flat 7% on the second-best price.
+- **Market chance, two-way prices**: the consensus with the margin divided out [not tested here, U].
+- **A bet passes** when price x final chance - 1 is 3% or more. The 3% is a judgement (room for the price to move while the bet is placed), not a measurement [I].
+- **Needs three other bookmakers** pricing the line; with fewer there is no market chance and no bet [judgement, I].
+- **A price is never judged against itself**: the bookmaker being judged is left out of its own reference.
+
+What was removed: the higher thresholds for one-sided markets and long odds, the test that model and market agree within 5 points, the separate 3% and 10% bars on multiples, the cap of 8 picks, and the rule that a price 10% above the next best could never be a pick (it is now flagged for checking).
+
+What it does on the sample: of the 4,482 prices at the three bookmakers that were below the best price elsewhere, none passes; the best edge is -2% [M]. The other 845 prices were themselves the best on offer, and the sample does not hold the next best price, so those cannot be judged after the fact [U]. In practice a price passes when it stands about 6% clear of the other bookmakers at 1.4 and about 8.5% clear at evens, less if the model also likes it [I: arithmetic on the formula].
+
+So this gate will return nothing on most Premier League shots, shots on target and fouls lines, as chosen. Whether prices that do stand clear of the market are value is not shown by this backtest: it is the first thing the wider search (milestone 4) has to check, along with team news the market has not priced and settlement-rule differences.
