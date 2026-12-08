@@ -244,6 +244,7 @@ def by_edge(lines: pd.DataFrame) -> pd.DataFrame:
     table = lines.assign(band=band, returned=lines["hit"] * lines["price"] - 1.0)
     rows = []
     for label, group in table.groupby("band", observed=True):
+        match, miss = group["match_id"].to_numpy(), (group["hit"] - group["p"]).to_numpy(float)
         rows.append(
             {
                 "edge claimed": str(label),
@@ -252,10 +253,10 @@ def by_edge(lines: pd.DataFrame) -> pd.DataFrame:
                 "price implies": POINTS * float((1.0 / group["price"]).mean()),
                 "fair chance": POINTS * float(group["p"].mean()),
                 "observed": POINTS * float(group["hit"].mean()),
+                "observed less fair": POINTS * float(miss.mean()),
+                "se": POINTS * score.clustered_se(miss, match),
                 "return per pound": float(group["returned"].mean()),
-                "return se": score.clustered_se(
-                    group["returned"].to_numpy(), group["match_id"].to_numpy()
-                ),
+                "return se": score.clustered_se(group["returned"].to_numpy(), match),
             }
         )
     return pd.DataFrame(rows)

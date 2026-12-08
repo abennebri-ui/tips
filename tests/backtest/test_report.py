@@ -227,6 +227,8 @@ def test_price_sections_show_how_bets_fared_by_the_edge_the_fair_price_claimed()
         "price implies",
         "fair chance",
         "observed",
+        "observed less fair",
+        "se",
         "return per pound",
         "return se",
     ]
