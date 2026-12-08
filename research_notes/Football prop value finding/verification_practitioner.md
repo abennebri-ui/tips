@@ -250,7 +250,7 @@ Smart Betting Club's public pages confirm that it has independently reviewed a s
 
 ### Inferences
 - My inference: the props service is the first evidence in these notes that football player-stat props (cards, shots on target, fouls) have produced a record that an independent UK reviewer was willing to publish. It is not proof of a repeatable edge: SBC chooses which services to review, the sample is 1,257 bets, and the prices, average odds, bookmakers and method are not public.
-- My computation: if the 1,257 bets averaged odds of 2.0 the standard error of yield would be about 2.8 points, and at odds of 3.0 about 4.0 points, so a 21.1% return is five or more standard errors above zero on either assumption. Chance alone is an unlikely explanation; selection of a successful service for review is the more relevant caveat.
+- My computation: if the 1,257 bets averaged odds of 2.0 the standard error of yield would be about 2.8 points, and at odds of 3.0 about 4.2 points, so a 21.1% return is five or more standard errors above zero on either assumption. Chance alone is an unlikely explanation; selection of a successful service for review is the more relevant caveat.
 - My inference: sources disagree on whether prop and cards bets protect an account. SBC says such bets are "welcomed by bookmakers"; Pinnacle's Petty says bookmakers are "often limiting accounts that have shown they can find value in Player Props markets"; Andrews says getting limited on props "is very easy". The views can be reconciled if the bet type gives cover only until the account shows a pattern of beating the price.
 
 ### Gaps
