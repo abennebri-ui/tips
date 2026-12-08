@@ -152,6 +152,7 @@ def _bets(matches: int = 40, per_match: int = 12) -> pd.DataFrame:
             "price": 0.95 / real,
             "best": 1.0 / real,
             "status": np.where(np.arange(size) % 10 == 9, "void: did not start", "bet"),
+            "started": np.arange(size) % 7 != 0,
             "p": np.clip(real + rng.normal(0, 0.05, size), 0.05, 0.95),
             "hit": (rng.uniform(size=size) < real).astype(int),
         }
@@ -166,14 +167,17 @@ def test_price_sections_count_fates_and_measure_margin_only_on_bets_that_stood()
     tables = dict(sections)
     fate = tables["What became of each pulled price"].set_index("book")
     assert fate.loc["Bet365", "bet"] + fate.loc["Bet365", "void: did not start"] == 240
-    assert tables["Margin by bookmaker"]["n"].sum() == int((bets["status"] == "bet").sum())
+    by_role = tables["Margin by bookmaker and whether he started"]
+    assert by_role["n"].sum() == int((bets["status"] == "bet").sum())
+    starters = int(((bets["status"] == "bet") & bets["started"]).sum())
+    assert tables["Margin by bookmaker (starters)"]["n"].sum() == starters
     assert "Market weight fitted on the earlier half" in note
 
 
 def test_price_sections_score_every_way_of_setting_a_chance() -> None:
     sections, _ = report.price_sections(_bets(), assumed_margin=0.0)
 
-    scored = dict(sections)["Each chance scored on the same lines"]
+    scored = dict(sections)["Each chance scored on the same lines (starters)"]
 
     assert scored["chance from"].tolist()[:2] == [
         "new fair price",
@@ -185,7 +189,7 @@ def test_price_sections_score_every_way_of_setting_a_chance() -> None:
 def test_gate_table_has_a_line_per_setting_with_bets_a_week() -> None:
     sections, _ = report.price_sections(_bets(), assumed_margin=0.0)
 
-    table = dict(sections)["Gate settings on the later half of the matches"]
+    table = dict(sections)["Gate settings on the later half of the matches (starters)"]
 
     assert table["setting"].tolist() == [setting.label for setting in report.gate.CANDIDATES]
     assert (table["bets a week (10 matches)"] >= 0).all()
@@ -194,11 +198,12 @@ def test_gate_table_has_a_line_per_setting_with_bets_a_week() -> None:
 def test_price_sections_set_price_fair_chance_and_result_side_by_side() -> None:
     sections, _ = report.price_sections(_bets(), assumed_margin=0.0)
 
-    table = dict(sections)["Price, fair chance and result by stat and line"]
+    table = dict(sections)["Price, fair chance and result by stat and line (starters)"]
 
     assert table[["stat", "line"]].values.tolist() == [["shots", 0.5]]
     row = table.iloc[0]
-    assert row["n"] == int((_bets()["status"] == "bet").sum() / 1)
+    bets = _bets()
+    assert row["n"] == int(((bets["status"] == "bet") & bets["started"]).sum())
     assert 0 < row["fair chance"] < 100 and 0 < row["price implies"] < 100
 
 

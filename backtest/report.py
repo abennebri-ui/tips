@@ -235,29 +235,56 @@ def _by_line(lines: pd.DataFrame) -> pd.DataFrame:
     return out.rename(columns={"implied": "price implies", "fair": "fair chance"})
 
 
+def _role(bets: pd.DataFrame) -> pd.Series:
+    return bets["started"].astype(bool).map({True: "starter", False: "substitute"})
+
+
+def _margin_sections(standing: pd.DataFrame, starters: pd.DataFrame) -> list[Section]:
+    by_role = margin.margin_table(standing.assign(role=_role(standing)), ["book", "role"])
+    by_band = margin.margin_table(margin.with_band(starters), ["book", "band"])
+    return [
+        ("Margin by bookmaker and whether he started", by_role[["book", "role", *MARGIN_COLUMNS]]),
+        (
+            "Margin by bookmaker (starters)",
+            margin.margin_table(starters, ["book"])[["book", *MARGIN_COLUMNS]],
+        ),
+        (
+            "Margin by bookmaker and stat (starters)",
+            margin.margin_table(starters, ["book", "stat"])[["book", "stat", *MARGIN_COLUMNS]],
+        ),
+        (
+            "Margin by bookmaker and price band (starters)",
+            by_band[["book", "band", *MARGIN_COLUMNS]],
+        ),
+    ]
+
+
 def price_sections(bets: pd.DataFrame, assumed_margin: float) -> tuple[list[Section], str]:
-    """Tables for the bookmaker price half, and the one-line gate result."""
+    """Tables for the bookmaker price half, and the one-line gate result.
+
+    Everything after the first margin table is on starters only: the skill bets
+    once the line-ups are known, and a bet on a man who began on the bench is a
+    different bet (it stands at some bookmakers and mostly loses).
+    """
     standing = bets[bets["status"] == join.BET]
-    lines = gate.one_per_line(standing)
-    decision = gate.decide(standing, assumed_margin)
+    starters = standing[standing["started"].astype(bool)]
+    lines = gate.one_per_line(starters)
+    decision = gate.decide(starters, assumed_margin)
     later = gate.halves(lines)[1]["match_id"].nunique()
     fate = bets.groupby(["book", "status"]).size().unstack(fill_value=0).reset_index()
-    by_band = margin.margin_table(margin.with_band(standing), ["book", "band"])
     sections = [
         ("What became of each pulled price", fate),
-        ("Margin by bookmaker", margin.margin_table(standing, ["book"])[["book", *MARGIN_COLUMNS]]),
+        *_margin_sections(standing, starters),
         (
-            "Margin by bookmaker and stat",
-            margin.margin_table(standing, ["book", "stat"])[["book", "stat", *MARGIN_COLUMNS]],
-        ),
-        ("Margin by bookmaker and price band", by_band[["book", "band", *MARGIN_COLUMNS]]),
-        (
-            "Margin of the best price anywhere",
+            "Margin of the best price anywhere (starters)",
             margin.margin_table(lines, ["stat"], price="best")[["stat", *MARGIN_COLUMNS]],
         ),
-        ("Price, fair chance and result by stat and line", _by_line(lines)),
-        ("Each chance scored on the same lines", _forecasts(lines, assumed_margin)),
-        ("Gate settings on the later half of the matches", _gate_table(decision, later)),
+        ("Price, fair chance and result by stat and line (starters)", _by_line(lines)),
+        ("Each chance scored on the same lines (starters)", _forecasts(lines, assumed_margin)),
+        (
+            "Gate settings on the later half of the matches (starters)",
+            _gate_table(decision, later),
+        ),
     ]
     return sections, gate_note(decision, gate.fit_weight(lines, assumed_margin))
 

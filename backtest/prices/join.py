@@ -57,6 +57,7 @@ BET_COLUMNS = [
     "price",
     "best",
     "status",
+    "started",
     "kind",
     "p",
     "hit",

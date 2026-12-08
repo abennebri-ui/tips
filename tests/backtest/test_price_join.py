@@ -253,3 +253,12 @@ def test_best_price_is_never_below_one_of_the_three_bookmakers() -> None:
     bets = _bets(_prices("Moisés Caicedo", bet365=2.4, sky_bet=1.6))
 
     assert bets["best"].tolist() == [2.4, 2.4]
+
+
+def test_bets_say_whether_the_player_started() -> None:
+    prices = pd.concat([_prices("Moisés Caicedo", sky_bet=1.6), _prices("Pedro Neto", sky_bet=1.5)])
+
+    bets = _bets(prices).set_index("name")
+
+    assert bool(bets.loc["Moisés Caicedo", "started"]) is True
+    assert bool(bets.loc["Pedro Neto", "started"]) is False
