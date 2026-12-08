@@ -69,8 +69,8 @@ We'll know we're right when **matchday scans produce 15 or more qualifying bets 
 - [x] One-off backtest against historical match outcomes: accepted by the owner, 8 December 2026.
 - [x] Per-scan count of qualifying bets for four weeks: accepted by the owner, 8 December 2026.
 - [ ] Are Sky Bet and Paddy Power one price source? If so the owner has two independent prices, not three, and the 15-a-week target is harder [U].
-- [ ] Bet365 and Paddy Power settlement and substitute rules are unverified; their help sites could not be read. Can the owner read them in a browser, or paste them in?
-- [ ] Is the UK Odds API seven-day trial worth running? It claims the three books' player props at £149 a month; the claim is the vendor's own and untested.
+- [ ] Bet365 and Paddy Power rules. Owner-reported, 8 December 2026 (not checked against the rule pages): both have a substitute product (Super Sub); Bet365 voids a player bet if he does not start; Paddy Power does not. Still unverified: which markets and competitions each substitute product covers, and extra-time treatment at each.
+- [x] UK Odds API seven-day trial: the owner agreed to run it, 8 December 2026. Start it only when the checks it feeds are ready, since the trial lasts seven days. First thing to establish: whether it returns Bet365 shots and fouls, which is the vendor's own untested claim.
 - [ ] Should the margin assumed on over-only props rise with price? The direction is supported on main markets [F]; on UK player props it is untested [U].
 - [ ] Do lower leagues offer softer prices net of their higher margins? Unproven [U]; the backtest can cover model accuracy there but not price softness.
 - [ ] YouTube transcripts could not be read. Can the owner supply captions for the two most relevant recordings (Smart Betting Club episode 88 and the Smart Bash 2026 panel)?
@@ -83,7 +83,7 @@ We'll know we're right when **matchday scans produce 15 or more qualifying bets 
 | 15 genuine bets a week is not attainable at three books | Medium | Medium | Treat 15 as a target to test over four weeks, not a guarantee; report the count honestly, including zero |
 | Accounts restricted: 46.78% of restricted UK accounts were in profit [F]; sources disagree on whether small stakes help [U] | Medium | High | Out of scope by the owner's choice; revisit if a restriction occurs |
 | Measured constants for shots, shots on target and tackles rest on one partial season | Medium | Medium | Re-measure when more data is available; mark those stats as less secure |
-| Rules assumed for Bet365 and Paddy Power are wrong | Medium | Medium | Milestone 7; until then label those fair prices as unverified-rule |
+| Rules assumed for Bet365 and Paddy Power are wrong in detail (non-starter rule is owner-reported; substitute-product coverage unverified) | Low to medium | Medium | Milestone 7; until then label substitute-product coverage as unverified |
 | The books' prices already reflect substitute promotions or shared feeds, so apparent gaps are not real | Medium | Medium | Same-minute price comparison in milestone 7 |
 | Remote betting duty rises on 1 April 2027 and may widen margins [S] | Low | Medium | Re-check assumed margins after that date |
 
