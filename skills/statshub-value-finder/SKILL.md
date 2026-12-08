@@ -136,6 +136,11 @@ python -m fairprice.cli < match.json
 - Team props with both sides quoted: devig with the POWER method, median across >= 4 books (StatsHub returns book averages per side: use those and say so).
 - Final p = 0.4 x market + 0.6 x my model (v3, Adam's call on 21 Nov 2026; v2 was 0.6 market / 0.4 model, and neither weighting has been tested yet). Where there is no independent model (e.g. team goals lines priced off the book's own main line), the figure is market-only: say so. A StatsHub model p is logged separately, not blended in until review shows it beats the close.
 - Prefer unders when quoted: overs carry most of the margin (corners evidence).
+- Measured on 8 Dec 2026 (40 Premier League matches, 21 Nov to 6 Dec 2026; shots, shots on target and fouls at the line nearest evens; starters only; `reports/Fair price backtest.md`):
+  - Margin (implied chance less how often it landed): bet365 7.3 points, Paddy Power 10.4, Sky Bet 12.9 (20 matches). The best price at any book carried 2.0 points, about 4% of the implied chance. The best of Adam's three books averaged 6.7% below the best price anywhere. The 7% above is on the second-best price, which was not measured.
+  - The blend is now tested and the model lost: the market weight that fits results best is about 0.9, and every step from the market toward the model scored worse. Bets the model called value (289) lost 11p to 15p in the pound, the same as backing everything. Both candidate gates (0.4 market with 3%, 0.2 market with 5%) lost about 15p in the pound over the 40 matches. On these three stats in the Premier League, treat a model edge on its own as no evidence of value: say so on any such pick, and look for a reason the price is wrong (team news, rule difference, one book out of line).
+  - The weighting above stays as written until Adam decides the gate (refinement milestone 1).
+- No player bet at Sky Bet or Paddy Power before the XI is confirmed. Their bets stand once he plays any part: Sky Bet's prices on players who then came off the bench implied 60% and landed 11% (244 bets).
 
 ### 10. Decision and output
 min_odds = (1 + edge)/p; edge 5% two-way, 8-10% one-sided or odds > 3.0. Max 8 picks; zero is valid.

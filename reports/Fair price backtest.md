@@ -102,10 +102,150 @@ Reading it:
 - **English lower divisions:** shots and shots on target overs land 2.4 to 3.0 points more often than priced. Most of that comes from the match-odds adjustment, which was measured on six higher leagues: without it the shots on target gap in the Championship falls from +3.0 to +1.2, and in League One and below from +2.8 to +0.4 [M]. The adjustment still improves the ranking there, so the remedy is to re-measure its level for lower tiers, not to drop it [I].
 - **Every "do not trust" failure is more than two standard errors**, so none can be put down to a small sample, though several rest on a single bin: the Scottish and "other second tiers" verdicts for shots and corners are overall gaps under one point with one bin of about 1,500 lines out by 3 to 4 points [M].
 - **Where the gap is positive, the prices are safe for overs and unsafe for unders** [I].
-- **Verdicts near a threshold are fragile.** Three cells changed when two small faults in the test were fixed on 8 December (below): shots on target in other top divisions went from caution to do not trust on one bin at -3.2, Championship fouls from trust to caution, League One and Two corners from caution to trust. None of the overall gaps moved by more than 0.1 [M].
+- **Verdicts near a threshold are fragile.** Three cells changed when two small faults in the test were fixed on 8 December (the league average for the season so far counted same-day matches, and standard errors were not centred): shots on target in other top divisions went from caution to do not trust on one bin at -3.2, Championship fouls from trust to caution, League One and Two corners from caution to trust. None of the overall gaps moved by more than 0.1 [M].
 
 ## What this does not show
 
 - Player props outside the Premier League are **not checked**. No free player-by-match data with shots and tackles exists below the top five leagues, and this run covered only England's top division [S: milestone 3 plan; I].
 - Positions for 2026/27 are each player's usual position from 2025/26, because the newer source has no lineups. Where a player had none, a coarse position was used (about a quarter of starters) [M].
 - A calibrated price is necessary for value, not sufficient. Whether these prices beat the bookmakers' is the subject of the next section.
+
+## Bookmaker prices against results
+
+### What was pulled
+
+Prices StatsHub holds for 40 Premier League matches, 21 November to 6 December 2026: every player it lists, three stats (shots, shots on target, fouls committed), one line per player (the one priced nearest evens). 4,771 player lines in all [S: StatsHub `getPlayerStatsWithOdds`, pulled 8 December 2026]. Each price was then settled under that bookmaker's own substitute rule and set against the fair chance from the constants the skill ships.
+
+| Bookmaker | Prices pulled | Bets that stood on a starter | What happened to the rest |
+| --- | ---: | ---: | --- |
+| Bet365 | 4,663 | 2,356 | 2,246 void (902 came on as a substitute, 1,344 did not play), 60 names not matched, 1 line not priced |
+| Paddy Power | 2,402 | 2,380 | 16 did not play, 5 stood on substitutes |
+| Sky Bet | 1,166 | 591 | 326 did not play, 244 stood on substitutes, 5 names not matched |
+
+Limits of the sample, all of which matter for reading the results:
+
+- **When each price was recorded is not known.** StatsHub returns the price it holds, with no time. Paddy Power has prices almost only for players who started, which suggests its prices were stored after line-ups; Bet365 and Sky Bet have prices for whole squads [M for the counts, I for the reading, U for the timing].
+- **Sky Bet covers only the 20 matches from 1 to 6 December**, so its figures rest on half the sample [M].
+- **One league, three stats, one line per player, 16 days.** Nothing here speaks to cards, tackles, fouls won, team props or other leagues.
+- **The fair price was given the confirmed line-up.** A live scan before line-ups knows less, so this test flatters the fair price if anything [I].
+- **Transcription.** The prices were copied out by helper agents. One match pulled twice gave 324 identical Bet365 and Paddy Power prices; one agent dropped Sky Bet prices on 9 rows (restored), and a direct call of my own confirmed the source and all 23 rows it covered. Sky Bet row counts elsewhere may be a little low; that cannot bias a margin [M, I].
+
+### What the three bookmakers charge
+
+Margin here is the chance the price implies less how often the bet landed, on starters, in points [M].
+
+| Bookmaker | Bets | Price implies | Landed | Margin | Return per £1 backing every line |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Bet365 | 2,356 | 53.1% | 45.8% | 7.3 ± 0.9 | -£0.16 |
+| Paddy Power | 2,380 | 56.3% | 45.8% | 10.4 ± 0.8 | -£0.20 |
+| Sky Bet (20 matches) | 591 | 57.4% | 44.5% | 12.9 ± 1.4 | -£0.21 |
+| Best price at any bookmaker StatsHub lists | 2,387 | 47.8% | 45.8% | 2.0 ± 0.8 | not measured |
+
+By stat [M]:
+
+| Bookmaker | Fouls | Shots | Shots on target |
+| --- | ---: | ---: | ---: |
+| Bet365 | 7.1 ± 1.6 | 8.4 ± 1.6 | 6.4 ± 1.3 |
+| Paddy Power | 9.9 ± 1.6 | 13.6 ± 1.5 | 7.8 ± 1.2 |
+| Sky Bet | 17.0 ± 4.4 | 16.1 ± 3.1 | 6.0 ± 2.7 |
+| Best price anywhere | 1.6 ± 1.6 | 2.5 ± 1.6 | 2.0 ± 1.2 |
+
+Reading it:
+
+- **Bet365 is the cheapest of the three on every stat**, by 3 points over Paddy Power and about 5 over Sky Bet. Of the 2,387 lines, Bet365 had the best of the three prices on 1,633 (ties counted for Bet365), Paddy Power on 730, Sky Bet on 24 [M].
+- **The three together sit well below the top of the market.** The best of the three prices averaged 6.7% below the best price StatsHub lists at any bookmaker [M]. That gap, not the model, is the first obstacle: the best of the three implies 51.3% where the top of the market implies 47.8% and 45.8% landed, so a bet at these three books starts 3.5 points behind the top of the market and 5.5 behind the results.
+- **Long prices cost the most per pound staked.** In points the margin is largest on short prices (Bet365: 10.3 points at odds under 1.5, 5.8 at 3 and over), but a point is worth more at long odds. Return per £1 by price [M]:
+
+  | Odds | Bet365 | Paddy Power | Sky Bet | Best price anywhere |
+  | --- | ---: | ---: | ---: | ---: |
+  | Under 1.5 | -£0.14 ± 0.03 | -£0.16 ± 0.02 | -£0.21 ± 0.05 | +£0.04 ± 0.04 |
+  | 1.5 to 2 | -£0.10 ± 0.03 | -£0.18 ± 0.02 | -£0.30 ± 0.04 | -£0.03 ± 0.03 |
+  | 2 to 3 | -£0.18 ± 0.05 | -£0.20 ± 0.05 | -£0.15 ± 0.09 | -£0.06 ± 0.04 |
+  | 3 and over | -£0.28 ± 0.08 | -£0.34 ± 0.07 | -£0.04 ± 0.14 | -£0.19 ± 0.08 |
+
+  Bet365 is least expensive between 1.5 and 2. Sky Bet's long prices showed almost no margin on 87 bets, too few to act on. The best price anywhere is close to fair below 2 and well short of fair at 3 and over, so a single assumed margin on the anchor is wrong in shape: it should rise with the price [M, I].
+- **Shots on target carries the least margin** at all three, shots the most [M].
+- **The best price anywhere carried about 2 points, roughly 4% of the implied chance.** The skill assumes 7% on the second-best price, which was not pulled, so the assumption is neither confirmed nor refuted; on the best price 7% looks slightly too much (1.6 standard errors) [M, I].
+
+### Substitutes at Sky Bet and Paddy Power
+
+At Sky Bet and Paddy Power a bet stands once the player takes any part. Sky Bet priced 244 lines on players who came on from the bench: the prices implied 60.4% and 11.1% landed. Another 326 were void because the player never came on. At Paddy Power 5 such bets stood and none landed [M].
+
+Those Sky Bet prices are for a full match from a starter. Whoever takes one before line-ups and sees the player named on the bench holds a bet that is live and close to worthless. At Bet365 the same bet is void and the stake returns [S: bookmaker rules recorded in milestone 2]. **Rule for the skill: no player bet at Sky Bet or Paddy Power before the line-up is confirmed** [I].
+
+### Does the fair price beat the market?
+
+No, not on these lines. Every way of setting a chance, scored on the same 2,387 lines (the best of the three prices for each) [M]:
+
+| Chance taken from | Predicted | Landed | Gap | Log loss |
+| --- | ---: | ---: | ---: | ---: |
+| New fair price | 42.6% | 45.8% | +3.2 | 0.634 |
+| The bookmaker's own price, margin left in | 51.3% | 45.8% | -5.5 | 0.632 |
+| Best price anywhere, less 7% | 44.5% | 45.8% | +1.3 | 0.624 |
+| Blend, 40% market and 60% model | 43.3% | 45.8% | +2.5 | 0.627 |
+| Blend, 20% market and 80% model | 43.0% | 45.8% | +2.8 | 0.630 |
+
+The top of the market describes what happened better than the model, and every step toward the model makes the blend worse. Even the bookmaker's raw price, with its margin left in, scores slightly better than the model. The weight on the market that fits these results best is 0.92 with the 7% margin assumed and 0.90 with 4% [M].
+
+What matters for betting is what happened where the model said "value". Bets grouped by the edge the fair price claimed over the price on offer [M]:
+
+| Edge claimed | Bets | Price implies | Fair price said | Landed | Return per £1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Below -20% | 926 | 48.0% | 32.4% | 41.1% | -£0.18 ± 0.03 |
+| -20% to -10% | 714 | 55.2% | 47.0% | 49.9% | -£0.09 ± 0.04 |
+| -10% to 0% | 458 | 55.1% | 52.0% | 51.1% | -£0.08 ± 0.05 |
+| 0% to 10% | 193 | 49.5% | 51.6% | 44.6% | -£0.11 ± 0.08 |
+| 10% and over | 96 | 39.1% | 45.6% | 37.5% | -£0.15 ± 0.15 |
+
+The 289 bets the fair price called value lost 11p to 15p in the pound, about the same as backing everything. On them the bookmaker's implied chance was nearer the truth than the fair price, which was 7 to 8 points too high. This is what a model with no edge looks like: when it disagrees with the market on the high side, the market is usually right [M, I].
+
+The model is not empty. Where its chance was more than 5 points above the market's (263 lines) the bet landed 52.5% of the time against a market chance of 48.6% and a model chance of 56.7%: the truth sat between them [M, exploratory]. But that information is worth about 4 points and the three bookmakers' prices start 5 to 10 points behind, so it does not turn into a profit there [I].
+
+### The gate
+
+The rule was fixed before any price was pulled: fit the market weight on the earlier half of the matches, take whichever candidate setting is nearer, and accept it if its bets on the later half landed at least as often as expected, less two standard errors.
+
+| Setting | Later half: bets | Expected | Landed | Return per £1 | Rule says | All 40 matches: bets | Return per £1 |
+| --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| 40% market, 3% edge | 36 | 42.3% | 41.7% | -£0.01 ± 0.27 | accepted | 91 | -£0.16 ± 0.15 |
+| 20% market, 5% edge | 47 | 46.0% | 44.7% | +£0.01 ± 0.21 | accepted | 114 | -£0.14 ± 0.13 |
+
+The fitted weight on the earlier half was 0.98, so the rule picks **40% market weight with a 3% threshold**, and the later half accepts it [M].
+
+I do not think that result should be taken at face value, and the decision is the owner's:
+
+- **The test cannot tell the settings apart.** 36 bets with a standard error of 7.6 points would have "accepted" almost anything. On all 40 matches both settings lost about 15p in the pound [M].
+- **The fitted weight says neither candidate.** 0.98 on the earlier half and 0.92 overall are far from 0.4 and 0.2; the rule only chose the nearer of two settings that were both set before the evidence [M, I].
+- **A gate that follows the evidence passes almost nothing.** At 80% market weight and a 3% edge, 4 to 11 of the 2,387 lines pass in 16 days, depending on the margin assumed; at 90% none do [M, exploratory].
+- **Volume is not the constraint.** Either candidate passes 18 to 28 bets a week on Premier League shots, shots on target and fouls alone. The 15 a week target is easy to hit; on this evidence those bets lose [M, I].
+
+So the target of 15 or more bets a week and the standard of only betting at a real edge pull apart on these markets. Lowering the gate would add bets, and the evidence here says it would add losing ones [I].
+
+### What this half does not show
+
+- Whether the same holds for cards, tackles, fouls won, team props, lower lines and higher lines, or any league but the Premier League. The calibration half suggests fouls and fouls won are the model's best stats; only fouls was priced here [M, U].
+- Whether prices taken earlier in the day are softer. The stored prices have no time [U].
+- Whether the model does better on this season once the league-level drift is corrected. The fair price was 3.2 points too low overall in these matches, the same drift the calibration half found; correcting it would raise every fair chance and so pass more bets, not fewer, and the bets passed already lose [M, I].
+- Sixteen days is a short window. The margins are measured tightly (standard errors under 1.5 points for Bet365 and Paddy Power); the returns on small groups of bets are not [M].
+
+## Decisions taken without asking
+
+- Outcomes come from FPL Core Insights, not Understat; football-data.co.uk was fetched directly.
+- Positions for 2026/27 are each player's usual 2025/26 slot; tackles are tested on 2025/26 only.
+- Replacement pairing uses minutes played where the source's entry and exit minutes read zero.
+- The price pull was cut from the planned 720 calls to 240 (40 matches, 3 stats, the line nearest evens), to stay inside StatsHub's limits.
+- The market anchor is the best price StatsHub lists, not the second-best, because only the best is returned.
+- The price half uses the shipped constants, as a live scan would; the calibration half uses constants re-measured without the test seasons.
+- The price half is reported on starters, with substitutes shown apart.
+- The gate rule was applied as written and its result reported, with my reservations stated, not silently overridden.
+- Nothing was re-tuned on the test matches: the league drift and the lower-tier match-odds level are proposed, not applied.
+
+The pull took about 24 helper runs on the smallest model, roughly 4.8 million tokens in total (an estimate from run sizes, not a billed figure).
+
+## What I recommend next
+
+1. **Gate (milestone 1): do not adopt either candidate as tested.** Use a market-heavy final chance (about 90% market, 10% model, 4% margin on the best price) and accept that Premier League shots, shots on target and fouls at these three books will then pass close to nothing. This needs the owner's decision, because it conflicts with 15 bets a week.
+2. **Aim the search (milestone 4) where a price can be wrong for a reason**, since out-modelling the market on mainstream lines did not work: lines where one of the three books is itself the top of the market by a clear distance, late team news the price has not caught, settlement-rule differences, and markets and leagues this test did not reach. Each needs its own check before it is trusted.
+3. **Never bet a player at Sky Bet or Paddy Power before line-ups.**
+4. **Prefer Bet365** where the three quote the same line; it was the best of the three on two lines in three.
+5. **Add the league-level drift correction** to the fair price and check it on matches after 8 December.

@@ -990,5 +990,86 @@
    "value": 80.0,
    "basis": "research section 8: about 80 matches for half weight on a referee's card rate"
   }
+ },
+ "backtest": {
+  "pass_mark": "ten bins by fair chance; a bin passes within two points (2,100 lines or more) or two standard errors; do not trust if a bin with a tenth of the lines misses by over three points",
+  "player": {
+   "premier_league": {
+    "card": {
+     "starter": "caution",
+     "starter, replacement counts": "do not trust",
+     "substitute": "trust"
+    },
+    "fouls": {
+     "starter": "trust",
+     "starter, replacement counts": "trust",
+     "substitute": "trust"
+    },
+    "fouls_won": {
+     "starter": "trust",
+     "starter, replacement counts": "caution",
+     "substitute": "trust"
+    },
+    "shots": {
+     "starter": "caution",
+     "starter, replacement counts": "trust",
+     "substitute": "caution"
+    },
+    "sot": {
+     "starter": "caution",
+     "starter, replacement counts": "caution",
+     "substitute": "caution"
+    },
+    "tackles": {
+     "starter": "caution",
+     "starter, replacement counts": "caution",
+     "substitute": "trust"
+    }
+   }
+  },
+  "team": {
+   "Championship": {
+    "corners": "caution",
+    "fouls": "caution",
+    "shots": "do not trust",
+    "sot": "do not trust",
+    "yellows": "trust"
+   },
+   "English League One, Two and National": {
+    "corners": "trust",
+    "fouls": "trust",
+    "shots": "do not trust",
+    "sot": "do not trust",
+    "yellows": "caution"
+   },
+   "Other second tiers": {
+    "corners": "do not trust",
+    "fouls": "caution",
+    "shots": "do not trust",
+    "sot": "do not trust",
+    "yellows": "do not trust"
+   },
+   "Other top divisions": {
+    "corners": "trust",
+    "fouls": "do not trust",
+    "shots": "trust",
+    "sot": "do not trust",
+    "yellows": "trust"
+   },
+   "Scottish lower divisions": {
+    "corners": "trust",
+    "fouls": "do not trust",
+    "shots": "do not trust",
+    "sot": "do not trust",
+    "yellows": "trust"
+   },
+   "Top five leagues": {
+    "corners": "trust",
+    "fouls": "caution",
+    "shots": "trust",
+    "sot": "trust",
+    "yellows": "caution"
+   }
+  }
  }
 }
