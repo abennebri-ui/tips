@@ -275,6 +275,18 @@ def test_build_adds_the_price_half_only_when_bets_are_given() -> None:
     assert "## Bookmaker prices against results" in with_prices
 
 
+def test_anchor_is_measured_on_starters_bets_that_stood() -> None:
+    bets = _bets()
+
+    measured = report.anchor_measure(bets)
+
+    stood = bets[(bets["status"] == "bet") & bets["started"]]
+    assert measured["lines"] == len(stood.drop_duplicates(["match_id", "player"]))
+    assert measured["matches"] == 40
+    assert measured["sample"] == "premier_league, 2026-11-01 to 2026-12-10"
+    assert 0.9 <= measured["anchor_power"] <= 1.3
+
+
 def test_load_bets_needs_pulled_files(tmp_path) -> None:
     with pytest.raises(FileNotFoundError, match="no pulled price files"):
         report.load_bets(tmp_path, tmp_path / "x.pkl", tmp_path)

@@ -1,0 +1,15 @@
+{
+ "anchor_power": 1.07,
+ "anchor_power_interval": [
+  1.02,
+  1.115
+ ],
+ "market_weight": 0.93,
+ "market_weight_interval": [
+  0.65,
+  1.0
+ ],
+ "lines": 2387,
+ "matches": 40,
+ "sample": "premier_league, 2026-11-21 to 2026-12-06"
+}

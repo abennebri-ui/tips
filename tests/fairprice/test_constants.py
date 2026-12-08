@@ -153,6 +153,10 @@ def test_missing_file_is_reported(tmp_path) -> None:
         (("cards", "reference_cards_per_game"), 0, "reference_cards_per_game"),
         (("assumptions", "p_appear_if_benched", "value"), 7, "p_appear_if_benched"),
         (("assumptions", "one_sided_margin", "value"), -1, "one_sided_margin"),
+        (("gate", "market_weight", "value"), 1.2, "market_weight"),
+        (("gate", "threshold", "value"), -0.01, "threshold"),
+        (("gate", "anchor_power", "value"), 3.0, "anchor_power"),
+        (("gate", "min_other_books", "value"), 2.5, "min_other_books"),
     ],
 )
 def test_implausible_constants_are_refused(raw: dict, path, value, message) -> None:
@@ -172,3 +176,18 @@ def test_rule_lookup_ignores_letter_case() -> None:
     rule, _ = lookup_rule("bet365", "Premier_League", "Shots", constants.rules)
 
     assert rule is Rule.CARRY_OVER_MUST_START
+
+
+def test_the_shipped_file_carries_the_gate_the_owner_chose() -> None:
+    gate = shipped.load().gate
+
+    assert gate is not None
+    assert gate.market_weight == 0.9 and gate.threshold == 0.03
+    assert gate.min_other_books == 3
+    assert 1.0 < gate.anchor_power < 1.2
+
+
+def test_a_file_from_before_the_gate_still_loads(raw: dict) -> None:
+    older = {key: value for key, value in raw.items() if key != "gate"}
+
+    assert shipped.parse(older).gate is None

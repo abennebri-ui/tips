@@ -17,6 +17,7 @@ from fairprice.cards import card_chance, either_carded, referee_factor
 from fairprice.constants import Constants
 from fairprice.counts import Pmf, fair_odds, p_over, pmf
 from fairprice.devig import MatchOdds, match_odds
+from fairprice.gate import judge_match
 from fairprice.minutes import FULL_MATCH, MinutesDist, bench_minutes, starter_minutes
 from fairprice.player_mean import PlayerMatch, PlayerRate, match_factor, player_rate
 from fairprice.positions import position_group
@@ -491,10 +492,10 @@ def _player_output(
 
 
 def price_match(request: Mapping[str, Any], constants: Constants) -> dict[str, Any]:
-    """Fair prices for every team line and player line asked for in one match."""
+    """Fair prices for every team and player line asked for, judged where prices are given."""
     means = team_means(request, constants)
     players = rows(request.get("players", []), "players")
-    return {
+    priced = {
         "constants_version": constants.version,
         "constants_generated": constants.generated,
         "assumptions": {
@@ -504,3 +505,4 @@ def price_match(request: Mapping[str, Any], constants: Constants) -> dict[str, A
         "teams": _team_output(request, means, constants),
         "players": [_player_output(player, request, means, constants) for player in players],
     }
+    return judge_match(request, priced, constants.gate)

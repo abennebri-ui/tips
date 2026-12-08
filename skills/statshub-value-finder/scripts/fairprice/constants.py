@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from fairprice.gate import GateConstants
 from fairprice.minutes import BenchMinutes, MinutesConstants, PositionMinutes
 from fairprice.player_mean import PlayerStatConstants
 from fairprice.settlement import Rule, RuleEntry
@@ -26,6 +27,8 @@ VIEWS = ("own", "opponent")
 PROBABILITY_TOLERANCE = 1e-3
 MARGIN_RANGE = (0.0, 0.5)
 UNIT_RANGE = (0.0, 1.0)
+POWER_RANGE = (0.8, 1.5)
+MAX_BOOKS = 50
 
 
 @dataclass(frozen=True)
@@ -63,6 +66,7 @@ class Constants:
     cards: CardConstants
     rules: tuple[RuleEntry, ...]
     assumptions: Assumptions
+    gate: GateConstants | None = None
 
 
 def _require(block: Mapping[str, Any], key: str, where: str) -> Any:
@@ -198,6 +202,27 @@ def _assumptions(block: Mapping[str, Any]) -> Assumptions:
     )
 
 
+def _gate(block: Mapping[str, Any] | None) -> GateConstants | None:
+    """The decision settings; None for a constants file written before there was a gate."""
+    if block is None:
+        return None
+
+    def value(key: str, bounds: tuple[float, float]) -> float:
+        row = _require(block, key, "gate")
+        return _in_range(_finite(row, "value", f"gate.{key}"), bounds, f"gate.{key}")
+
+    books = value("min_other_books", (0, MAX_BOOKS))
+    if books != int(books):
+        raise ValueError(f"gate.min_other_books must be a whole number, got {books!r}")
+    return GateConstants(
+        market_weight=value("market_weight", UNIT_RANGE),
+        threshold=value("threshold", MARGIN_RANGE),
+        anchor_power=value("anchor_power", POWER_RANGE),
+        min_other_books=int(books),
+        verify_gap=value("verify_gap", UNIT_RANGE),
+    )
+
+
 def _rules(table: Sequence[Mapping[str, Any]]) -> tuple[RuleEntry, ...]:
     return tuple(
         RuleEntry(
@@ -227,6 +252,7 @@ def parse(raw: Mapping[str, Any]) -> Constants:
         cards=_cards(_require(raw, "cards", "the file")),
         rules=_rules(_require(raw, "settlement", "the file")),
         assumptions=assumptions,
+        gate=_gate(raw.get("gate")),
     )
 
 

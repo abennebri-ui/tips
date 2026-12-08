@@ -968,7 +968,7 @@
  "assumptions": {
   "one_sided_margin": {
    "value": 0.07,
-   "basis": "carried over from rules v4; whether it rises with price is an open question"
+   "basis": "rules v4 placeholder, kept as the record of what the backtest tested; pricing now uses gate.anchor_power, measured on prices"
   },
   "p_appear_if_benched": {
    "value": 0.5,
@@ -1070,6 +1070,41 @@
     "sot": "trust",
     "yellows": "caution"
    }
+  }
+ },
+ "gate": {
+  "market_weight": {
+   "value": 0.9,
+   "basis": "owner's decision, 8 December 2026, after the price backtest: the fair price did not beat the market, and the weight that fitted results best was about 0.9"
+  },
+  "threshold": {
+   "value": 0.03,
+   "basis": "judgement: room for the price moving while the bet is placed; not measured"
+  },
+  "min_other_books": {
+   "value": 3,
+   "basis": "judgement, as in rules v4 (four fresh books): fewer give no market chance"
+  },
+  "verify_gap": {
+   "value": 0.1,
+   "basis": "rules v4: a price this far above the next best is checked, not barred"
+  },
+  "anchor_power": {
+   "value": 1.07,
+   "interval": [
+    1.02,
+    1.115
+   ],
+   "basis": "measured: the best price on offer against results, margin as a power",
+   "sample": "2387 lines in 40 matches; premier_league, 2026-11-21 to 2026-12-06"
+  },
+  "measured_market_weight": {
+   "value": 0.93,
+   "interval": [
+    0.65,
+    1.0
+   ],
+   "basis": "for comparison with the decision above; not used in pricing"
   }
  }
 }

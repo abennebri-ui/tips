@@ -19,13 +19,14 @@ import pandas as pd
 
 from backtest import score
 from backtest.data import fpl
-from backtest.prices import gate, join, margin, schema
+from backtest.prices import anchor, gate, join, margin, schema
 from fairprice import constants as shipped
 
 LOG = logging.getLogger("backtest.report")
 
 RESULTS = Path("backtest/results")
 DEFAULT_OUT = Path("reports/backtest/tables.md")
+DEFAULT_GATE = Path("reports/backtest/gate.json")
 DEFAULT_TRUST = Path("reports/backtest/trust.json")
 NEW = "new"
 LINE_KEY = ["match_id", "player", "stat", "kind", "line"]
@@ -352,6 +353,14 @@ def load_bets(folder: Path, priced_with: Path, fpl_root: Path) -> pd.DataFrame:
     )
 
 
+def anchor_measure(bets: pd.DataFrame) -> dict[str, object]:
+    """The margin on the best price and the market weight, on starters' bets that stood."""
+    standing = bets[(bets["status"] == join.BET) & bets["started"].astype(bool)]
+    dates = pd.to_datetime(standing["date"])
+    sample = f"{COMPETITION}, {dates.min():%Y-%m-%d} to {dates.max():%Y-%m-%d}"
+    return {**anchor.measure(gate.one_per_line(standing)), "sample": sample}
+
+
 def _write(title: str, sections: list[Section]) -> list[str]:
     lines = [f"## {title}", ""]
     for heading, frame in sections:
@@ -392,6 +401,7 @@ def main() -> None:
     parser.add_argument("--fpl", type=Path, default=Path("data/fplci"))
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--trust", type=Path, default=DEFAULT_TRUST)
+    parser.add_argument("--gate", type=Path, default=DEFAULT_GATE)
     args = parser.parse_args()
     bets, assumed = None, 0.0
     if args.prices is not None:
@@ -403,6 +413,10 @@ def main() -> None:
     marks = json.dumps(trust_marks(players, teams), indent=1)
     args.trust.write_text(marks + "\n", encoding="utf-8")
     LOG.info("wrote %s and %s", args.out, args.trust)
+    if bets is not None:
+        measured = json.dumps(anchor_measure(bets), indent=1)
+        args.gate.write_text(measured + "\n", encoding="utf-8")
+        LOG.info("wrote %s", args.gate)
 
 
 if __name__ == "__main__":
