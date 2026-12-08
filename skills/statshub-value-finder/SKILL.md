@@ -110,7 +110,26 @@ python -m fairprice.cli < match.json
 - Step 4 in the price: the command's match factor already carries the team and the opponent. Only if step 4 shows his volume runs on a different driver (a set-piece centre-back against a side that concedes few corners), pass `"mechanism_factor"` on that stat (the step 4 expectation over the command's mean, between 0.5 and 2), rerun and show both prices. It is an untested judgement: the pick must clear step 10 with and without it.
 - Team props: every line under `teams.<side>.lines` comes from one distribution with that stat's measured dispersion (shots 1.573, SoT 1.104, corners 1.399, fouls 1.041, yellows 0.9), so a ladder is consistent. v4's fixed 1.2 overstated short team overs by about 2 to 4 points and understated SoT 1+ and fouls 1+ by about 3.
 - Quote `constants_version` with the picks. checkBet's `shape` / `breakevenAverage` is a sanity check only.
-- What this is not: these prices describe past results better than v4 did. They have not yet been tested against the books' prices; that test is still to come, and until then an edge is a claim, not a finding.
+- Backtest marks (8 Dec 2026, `reports/Fair price backtest.md`; 520 Premier League matches for players, 7,268 matches in 22 divisions for teams). Say the mark beside every pick. "caution": the price is usable, name the weakness. "do not trust": the fair price alone is not grounds for a pick. A "+" means overs landed more often than priced, so the price is conservative for an over and unsafe for an under.
+
+| Player prop (Premier League only) | Starter, own count | Starter, replacement's count added | Substitute |
+| --- | --- | --- | --- |
+| Fouls | trust | caution | trust |
+| Fouls won | trust | caution | trust |
+| Shots | caution: fair chances over 90% ran 4 points high | trust | caution |
+| Shots on target | caution: fair chances of 60 to 70% ran 5 points high | trust | caution |
+| Tackles | caution: runs 1 point high; one season tested | caution | trust |
+| Cards | caution: runs 2 points low (+) | do not trust | trust |
+
+  Player props in every other competition: not checked. In 2026/27 the Premier League is producing about 10% more shots and 8% more fouls than last season and the prices have not caught up: shots +3.2, fouls won +2.9, fouls +2.0 points so far. Until a league-level adjustment is added, no unders on those three.
+
+| Team prop | Top five leagues | Other top divisions | Championship | League One, Two, National | Other second tiers | Scottish lower |
+| --- | --- | --- | --- | --- | --- | --- |
+| Shots | trust | trust | do not trust (+2.4) | do not trust (+2.8) | do not trust (+1.3) | do not trust |
+| Shots on target | trust | caution | do not trust (+3.0) | do not trust (+2.7) | do not trust (+2.2) | do not trust |
+| Corners | trust | trust | caution | caution | do not trust | trust |
+| Fouls | caution | do not trust (+3.2) | trust | trust | caution | do not trust (+3.5) |
+| Yellow cards | caution | trust | trust | caution | do not trust | trust |
 
 ### 9. Market fair price and blend
 - Player props are over-only in StatsHub: no devig. On short overs the books split into two groups: bet365, Unibet, BetVictor and All British Casino price long; Sky Bet, Paddy Power, 10bet, Betway, BetMGM, Betfred, Coral, Ladbrokes and BoyleSports price far shorter. A median across all books is mostly retail margin, not a fair price (v1 used it, so a leg only passed when one book sat about 18% over the median, which was nearly always a lineup gap). Anchor on the top of the market instead: market p = (1 / second-best fresh rule-matched price) x (1 - assumed margin), from >= 4 fresh books; with fewer, use the best price and say the anchor is thin. Until forward calibration gives a figure, assume 7% margin on that anchor (v2 placeholder set on 21 Nov 2026 from bet365 prices against long-run hit rates on a handful of legs, not a calibration).
