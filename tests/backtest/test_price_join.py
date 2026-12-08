@@ -167,3 +167,89 @@ def test_a_match_that_was_never_played_is_an_error() -> None:
 
     with pytest.raises(ValueError, match="no played match"):
         _bets(prices.assign(team="Arsenal"))
+
+
+def _shared_surname() -> pd.DataFrame:
+    return join.roster_names(
+        pd.DataFrame(
+            {
+                "player": [1],
+                "first_name": ["João"],
+                "second_name": ["Gomes"],
+                "web_name": ["J.Gomes"],
+            }
+        )
+    )
+
+
+def test_find_player_does_not_credit_a_team_mate_who_shares_the_surname() -> None:
+    assert join.find_player("André Gomes", _shared_surname()) is None
+
+
+def test_find_player_accepts_a_surname_when_the_first_names_agree() -> None:
+    assert join.find_player("Joao V. Gomes", _shared_surname()) == 1
+    assert join.find_player("Gomes", _shared_surname()) == 1
+
+
+def test_find_player_never_matches_a_roster_row_with_no_name() -> None:
+    blank = pd.DataFrame({"player": [5], "full": [""], "web": [""]})
+
+    assert join.find_player("Pedro Neto", blank) is None
+
+
+def test_a_team_that_is_not_in_the_fixture_is_an_error() -> None:
+    with pytest.raises(ValueError, match="not one of the two teams"):
+        _bets(_prices("Moisés Caicedo", bet365=1.67).assign(team="Arsenal"))
+
+
+def test_two_spellings_of_one_player_are_refused_rather_than_counted_twice() -> None:
+    prices = pd.concat([_prices("Moisés Caicedo", bet365=1.67), _prices("M. Caicedo", bet365=1.67)])
+
+    with pytest.raises(ValueError, match="more than once"):
+        _bets(prices)
+
+
+def test_lines_from_more_than_one_model_are_refused() -> None:
+    doubled = pd.concat([_lines(), _lines()])
+
+    with pytest.raises(ValueError, match="one row per"):
+        join.to_bets(
+            _prices("Moisés Caicedo", bet365=1.67), doubled, _names(), _matches(), RULES, 2027
+        )
+
+
+def test_a_player_who_played_but_has_no_fair_price_is_not_called_absent() -> None:
+    # Fofana kept goal: he appeared, and the walk-forward has no line for him
+    appeared = pd.DataFrame(
+        {
+            "match_id": "m1",
+            "player": [1, 2, 4],
+            "side": "home",
+            "started": [True, False, True],
+        }
+    )
+
+    bets = join.to_bets(
+        _prices("Wesley Fofana", paddy_power=3.0),
+        _lines(),
+        _names(),
+        _matches(),
+        RULES,
+        2027,
+        appeared,
+    )
+
+    assert bets["status"].tolist() == [join.NO_LINE]
+
+
+def test_a_row_without_the_best_price_anywhere_is_refused() -> None:
+    prices = _prices("Moisés Caicedo", bet365=1.67).assign(other=float("nan"))
+
+    with pytest.raises(ValueError, match="best price anywhere is missing"):
+        _bets(prices)
+
+
+def test_best_price_is_never_below_one_of_the_three_bookmakers() -> None:
+    bets = _bets(_prices("Moisés Caicedo", bet365=2.4, sky_bet=1.6))
+
+    assert bets["best"].tolist() == [2.4, 2.4]

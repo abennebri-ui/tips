@@ -17,13 +17,15 @@ COLUMNS = ["n", "matches", "implied", "observed", "margin", "se", "overround"]
 
 
 def band_label(price: float) -> str:
+    """The price band a decimal price falls in."""
     for low, high in BANDS:
         if low <= price < high:
             return f"{low:g} to {high:g}" if high < 1000 else f"{low:g} and over"
-    raise ValueError(f"price {price!r} is below 1")
+    raise ValueError(f"price {price!r} is missing or below 1")
 
 
 def with_band(bets: pd.DataFrame) -> pd.DataFrame:
+    """The bets with a ``band`` column for their price."""
     return bets.assign(band=bets["price"].map(band_label))
 
 

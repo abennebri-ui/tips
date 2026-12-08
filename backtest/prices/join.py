@@ -43,6 +43,7 @@ TEAM_SLUGS = {
     "sunderland": 56,
     "tottenham-hotspur": 6,
 }
+LINE_KEY = ["match_id", "player", "stat", "kind", "line"]
 BET_COLUMNS = [
     "match",
     "match_id",
@@ -69,6 +70,7 @@ def normalise(name: str) -> str:
 
 
 def team_code(team: str) -> int:
+    """The FPL code of a team named as StatsHub names it."""
     slug = normalise(team).replace(" ", "-")
     if slug not in TEAM_SLUGS:
         raise ValueError(f"no team code on record for {team!r}")
@@ -83,26 +85,41 @@ def match_teams(match: str) -> tuple[int, int]:
     return team_code(home), team_code(away)
 
 
+def _within(full: str, words: set[str]) -> bool:
+    """Every word of one name is in the other; a blank name fits nobody."""
+    have = set(full.split())
+    return bool(have) and (words <= have or have <= words)
+
+
+def _same_surname(candidate: str, wanted: str) -> bool:
+    """Same last word, and first names that do not contradict each other."""
+    have, want = candidate.split(), wanted.split()
+    if not have or have[-1] != want[-1]:
+        return False
+    return len(have) == 1 or len(want) == 1 or have[0][0] == want[0][0]
+
+
 def find_player(name: str, roster: pd.DataFrame) -> int | None:
     """The roster player this name belongs to, or None unless exactly one fits.
 
     ``roster`` has ``player`` with normalised ``full`` and ``web`` names. Tried in
     turn: the full name, the short name, every word of one name inside the other,
-    and the surname alone.
+    and the surname where the first names share an initial (so a price for an
+    absent player is not credited to a team-mate with the same surname).
     """
     wanted = normalise(name)
     words = set(wanted.split())
     if not words:
         return None
     tests = (
-        roster["full"] == wanted,
-        roster["web"] == wanted,
-        roster["full"].map(lambda full: words <= set(full.split()) or set(full.split()) <= words),
-        roster["full"].map(lambda full: full.split()[-1:] == wanted.split()[-1:]),
-        roster["web"].map(lambda web: web.split()[-1:] == wanted.split()[-1:]),
+        (roster["full"] == wanted) & (roster["full"] != ""),
+        (roster["web"] == wanted) & (roster["web"] != ""),
+        roster["full"].map(lambda full: _within(full, words)),
+        roster["full"].map(lambda full: _same_surname(full, wanted)),
+        roster["web"].map(lambda web: _same_surname(web, wanted)),
     )
     for test in tests:
-        found = roster.loc[test, "player"].unique()
+        found = roster.loc[test.astype(bool), "player"].unique()
         if len(found) == 1:
             return int(found[0])
     return None
@@ -133,9 +150,13 @@ def _match_ids(prices: pd.DataFrame, matches: pd.DataFrame, season: int) -> pd.D
     if found["match_id"].isna().any():
         missing = found.loc[found["match_id"].isna(), "match"].tolist()
         raise ValueError(f"no played match on record for {missing}")
-    out = prices.merge(found, on="match")
-    side = out["team"].map(team_code)
-    return out.assign(side=(side == out["home_code"]).map({True: "home", False: "away"}))
+    out = prices.merge(found, on="match", validate="many_to_one")
+    code = out["team"].map(team_code)
+    stray = out[(code != out["home_code"]) & (code != out["away_code"])]
+    if not stray.empty:
+        pairs = sorted(set(zip(stray["team"], stray["match"], strict=True)))
+        raise ValueError(f"not one of the two teams in the match: {pairs}")
+    return out.assign(side=(code == out["home_code"]).map({True: "home", False: "away"}))
 
 
 def _players(rows: pd.DataFrame, played: pd.DataFrame, roster: pd.DataFrame) -> pd.DataFrame:
@@ -168,6 +189,19 @@ def _status(row: pd.Series, rules: tuple[RuleEntry, ...]) -> tuple[str, str | No
     return (BET, kind) if kind is not None else (NOT_STARTED, None)
 
 
+def _appearances(lines: pd.DataFrame, appeared: pd.DataFrame | None) -> pd.DataFrame:
+    """Who played in each match and whether he started; from the lines if not given."""
+    source = lines if appeared is None else appeared
+    return source[["match_id", "player", "side", "started"]].drop_duplicates(["match_id", "player"])
+
+
+def _checked(lines: pd.DataFrame) -> pd.DataFrame:
+    priced = lines[[*LINE_KEY, "p", "hit"]]
+    if priced.duplicated(LINE_KEY).any():
+        raise ValueError("the fair prices must hold one row per match, player, stat, kind and line")
+    return priced
+
+
 def to_bets(
     prices: pd.DataFrame,
     lines: pd.DataFrame,
@@ -175,28 +209,35 @@ def to_bets(
     matches: pd.DataFrame,
     rules: tuple[RuleEntry, ...],
     season: int,
+    appeared: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """One row per bookmaker price, with the fair chance and the result where it stood.
 
-    ``lines`` holds one model's walk-forward rows. ``status`` says whether the bet
+    ``lines`` holds one model's walk-forward rows. ``appeared`` lists everyone who
+    played (``match_id``, ``player``, ``side``, ``started``), goalkeepers included;
+    without it the players in ``lines`` are used. ``status`` says whether the bet
     stood ("bet") or why it is left out.
     """
-    played = lines[["match_id", "player", "side", "started", "date"]].drop_duplicates(
-        ["match_id", "player"]
-    )
+    priced = _checked(lines)
+    played = _appearances(lines, appeared)
+    if prices["other"].isna().any():
+        raise ValueError("the best price anywhere is missing from some price rows")
     rows = _players(_match_ids(prices, matches, season), played, roster_names(names))
+    rows = rows.assign(best=rows[["other", *BOOKS]].max(axis=1))
     long = rows.melt(
         id_vars=[c for c in rows.columns if c not in BOOKS],
         value_vars=list(BOOKS),
         var_name="book",
         value_name="price",
     ).dropna(subset=["price"])
-    long = long.assign(book=long["book"].map(BOOKS), best=long["other"])
+    long = long.assign(book=long["book"].map(BOOKS))
     verdicts = [_status(row, rules) for _, row in long.iterrows()]
     long = long.assign(status=[v[0] for v in verdicts], kind=[v[1] for v in verdicts])
-    priced = lines[["match_id", "player", "stat", "kind", "line", "p", "hit"]]
-    out = long.merge(priced, on=["match_id", "player", "stat", "kind", "line"], how="left")
+    twice = long["player"].notna() & long.duplicated(["match_id", "player", "stat", "line", "book"])
+    if twice.any():
+        raise ValueError(f"priced more than once: {sorted(set(long.loc[twice, 'name']))}")
+    out = long.merge(priced, on=LINE_KEY, how="left")
     unpriced = (out["status"] == BET) & out["p"].isna()
     out = out.assign(status=out["status"].where(~unpriced, NO_LINE))
-    dates = played.drop_duplicates("match_id").set_index("match_id")["date"]
+    dates = lines.drop_duplicates("match_id").set_index("match_id")["date"]
     return out.assign(date=out["match_id"].map(dates))[BET_COLUMNS]

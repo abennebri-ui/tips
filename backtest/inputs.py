@@ -82,6 +82,8 @@ def referee_record(
     results: pd.DataFrame, referee: str, before: pd.Timestamp
 ) -> dict[str, float] | None:
     """Cards per game over the referee's most recent matches before the date."""
+    if pd.isna(referee):
+        return None
     past = results[(results["referee"] == referee) & (results["date"] < before)]
     past = past.tail(REFEREE_MATCHES)
     if past.empty:

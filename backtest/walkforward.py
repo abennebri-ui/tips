@@ -140,11 +140,16 @@ def _outcomes(squad: pd.DataFrame) -> pd.DataFrame:
 
 def load_inputs(fpl_root: Path, results_folder: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Matches with odds and referee, and player rows with groups and carry-over counts."""
-    matches, players = fpl.load_all(fpl_root)
+    fixtures, players = fpl.load_all(fpl_root)
     results = football_data.load_all(results_folder)
-    matches = matches.merge(
-        results.drop(columns=["date"]), on=["season", "home_code", "away_code"], how="inner"
+    matches = fixtures.merge(
+        results.drop(columns=["date"]),
+        on=["season", "home_code", "away_code"],
+        how="inner",
+        validate="one_to_one",
     )
+    if len(matches) < len(fixtures):
+        LOG.warning("%d matches left out: no odds and referee row", len(fixtures) - len(matches))
     return matches, with_carry_over(assign_groups(players))
 
 
@@ -175,8 +180,11 @@ def run(
         ["match_id", "player", "season", "date", "side", "group", "group_source", "started"]
     ]
     out = lines.merge(_outcomes(played), on=["match_id", "player", "stat", "kind"], how="left")
-    out = out.merge(about, on=["match_id", "player"], how="left").dropna(subset=["count"])
-    return out.assign(hit=(out["count"] > out["line"]).astype(int))
+    out = out.merge(about, on=["match_id", "player"], how="left")
+    counted = out.dropna(subset=["count"])
+    if len(counted) < len(out):
+        LOG.info("%d lines left out: the source has no count for them", len(out) - len(counted))
+    return counted.assign(hit=(counted["count"] > counted["line"]).astype(int))
 
 
 def main() -> None:

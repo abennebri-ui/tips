@@ -62,14 +62,21 @@ def _last_n(table: pd.DataFrame, column: str) -> pd.Series:
 
 
 def _league_average(table: pd.DataFrame, stat: str) -> pd.Series:
-    """Season-to-date league average before each row, or last season's early on."""
-    keys = [table["lg"], table["season"]]
-    seen = table.groupby(keys, sort=False).cumcount()
-    so_far = table.groupby(keys, sort=False)[stat].cumsum() - table[stat]
-    current = (so_far / seen.where(seen > 0)).where(seen >= MIN_SEASON_ROWS)
+    """League average over earlier days of the season, or last season's early on.
+
+    Counted by day, so neither the match itself nor another match on the same
+    day is in its own average.
+    """
+    keys = ["lg", "season"]
+    daily = table.groupby([*keys, "date"], sort=True)[stat].agg(["sum", "count"])
+    earlier = (daily.groupby(level=keys).cumsum() - daily).reset_index()
+    seen = table[[*keys, "date"]].merge(earlier, on=[*keys, "date"], how="left")
+    seen = seen.set_axis(table.index)
+    rows = seen["count"]
+    current = (seen["sum"] / rows.where(rows > 0)).where(rows >= MIN_SEASON_ROWS)
     season_mean = table.groupby(keys)[stat].mean().rename("last").reset_index()
     season_mean["season"] += 1
-    last = table[["lg", "season"]].merge(season_mean, on=["lg", "season"], how="left")["last"]
+    last = table[keys].merge(season_mean, on=keys, how="left")["last"]
     return current.fillna(last.set_axis(table.index))
 
 

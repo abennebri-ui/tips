@@ -136,6 +136,40 @@ def test_check_rejects_bets_that_land_far_less_often_than_promised() -> None:
     assert gate.check(bets)["accepted"] is False
 
 
+def test_check_rejects_a_handful_of_bets_that_all_lost() -> None:
+    bets = pd.DataFrame({"match_id": range(4), "price": 2.0, "final": 0.5, "hit": 0})
+
+    assert gate.check(bets)["accepted"] is False
+
+
+def test_check_cannot_accept_bets_from_a_single_match() -> None:
+    bets = pd.DataFrame({"match_id": [1, 1], "price": 2.0, "final": 0.5, "hit": [1, 0]})
+
+    assert gate.check(bets)["accepted"] is False
+
+
+def test_fit_weight_refuses_a_missing_price() -> None:
+    bets = _bets("model").assign(best=np.nan)
+
+    with pytest.raises(ValueError, match="missing"):
+        gate.fit_weight(bets, margin=0.0)
+
+
+def test_one_per_line_breaks_a_price_tie_by_bookmaker_name() -> None:
+    row = {
+        "match_id": 1,
+        "player": 9,
+        "stat": "shots",
+        "line": 0.5,
+        "date": pd.Timestamp("2026-12-05"),
+        "price": 1.5,
+    }
+    bets = pd.DataFrame([{**row, "book": "Sky Bet"}, {**row, "book": "Bet365"}])
+
+    assert gate.one_per_line(bets)["book"].tolist() == ["Bet365"]
+    assert gate.one_per_line(bets.iloc[::-1])["book"].tolist() == ["Bet365"]
+
+
 def test_check_of_no_bets_is_not_accepted() -> None:
     empty = pd.DataFrame({"match_id": [], "price": [], "final": [], "hit": []})
 

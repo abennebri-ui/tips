@@ -180,6 +180,23 @@ def test_gate_table_has_a_line_per_setting_with_bets_a_week() -> None:
     assert (table["bets a week (10 matches)"] >= 0).all()
 
 
+def test_price_sections_set_price_fair_chance_and_result_side_by_side() -> None:
+    sections, _ = report.price_sections(_bets(), assumed_margin=0.0)
+
+    table = dict(sections)["Price, fair chance and result by stat and line"]
+
+    assert table[["stat", "line"]].values.tolist() == [["shots", 0.5]]
+    row = table.iloc[0]
+    assert row["n"] == int((_bets()["status"] == "bet").sum() / 1)
+    assert 0 < row["fair chance"] < 100 and 0 < row["price implies"] < 100
+
+
+def test_gate_note_also_gives_the_weight_fitted_on_every_line() -> None:
+    _, note = report.price_sections(_bets(), assumed_margin=0.0)
+
+    assert "On every line together" in note
+
+
 def test_build_adds_the_price_half_only_when_bets_are_given() -> None:
     players = pd.concat([_rows("new", 0.5, 0.5), _rows("v4", 0.4, 0.5)])
     teams = _rows("new", 0.5, 0.5).assign(tier="Championship")

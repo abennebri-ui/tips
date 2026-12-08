@@ -25,6 +25,7 @@ import pandas as pd
 from backtest import score
 
 BET_KEY = ["match_id", "player", "stat", "line"]
+NEEDED = ["price", "best", "p", "hit"]
 WEIGHT_GRID = tuple(np.round(np.arange(0.0, 1.001, 0.01), 2))
 
 
@@ -49,12 +50,17 @@ def market_chance(best_price: pd.Series, margin: float) -> pd.Series:
 
 
 def final_chance(bets: pd.DataFrame, weight: float, margin: float) -> pd.Series:
+    """The blend the skill bets on: weight on the market, the rest on the model."""
     return weight * market_chance(bets["best"], margin) + (1.0 - weight) * bets["p"]
 
 
 def one_per_line(bets: pd.DataFrame) -> pd.DataFrame:
-    """The best price among the owner's bookmakers for each player line."""
-    ordered = bets.sort_values("price", ascending=False)
+    """The best price among the owner's bookmakers for each player line.
+
+    Equal prices go to the bookmaker first in the alphabet, so the choice (and
+    with it the settlement rule that judges the bet) does not depend on row order.
+    """
+    ordered = bets.sort_values(["price", "book"], ascending=[False, True], kind="stable")
     return ordered.drop_duplicates(BET_KEY).sort_values(["date", *BET_KEY])
 
 
@@ -62,6 +68,8 @@ def fit_weight(bets: pd.DataFrame, margin: float) -> float:
     """The market weight that best describes what happened (lowest log loss)."""
     if bets.empty:
         raise ValueError("no bets to fit the market weight on")
+    if bets[NEEDED].isna().any().any():
+        raise ValueError("a price, best price, chance or outcome is missing from the bets")
     hit = bets["hit"].to_numpy(float)
     losses = [
         score.log_loss(final_chance(bets, weight, margin).to_numpy(float), hit)
@@ -71,6 +79,7 @@ def fit_weight(bets: pd.DataFrame, margin: float) -> float:
 
 
 def nearest(weight: float) -> Setting:
+    """The candidate whose market weight is closer; the first listed wins a tie."""
     return min(CANDIDATES, key=lambda setting: abs(setting.market_weight - weight))
 
 
@@ -82,7 +91,10 @@ def passed(bets: pd.DataFrame, setting: Setting, margin: float) -> pd.DataFrame:
 
 
 def check(bets: pd.DataFrame) -> dict[str, float | bool]:
-    """Did the passed bets land as often as their final chance said (less two errors)?"""
+    """Did the passed bets land as often as their final chance said (less two errors)?
+
+    Bets from a single match cannot be judged and are not accepted.
+    """
     if bets.empty:
         return {"n": 0, "matches": 0, "accepted": False}
     hit, final = bets["hit"].to_numpy(float), bets["final"].to_numpy(float)
@@ -95,8 +107,8 @@ def check(bets: pd.DataFrame) -> dict[str, float | bool]:
         "observed": score.POINTS * float(hit.mean()),
         "se": score.POINTS * se,
         "return_per_pound": float(returned.mean()),
-        "return_se": score.clustered_se(returned - returned.mean(), bets["match_id"].to_numpy()),
-        "accepted": bool(hit.mean() >= final.mean() - 2.0 * se),
+        "return_se": score.clustered_se(returned, bets["match_id"].to_numpy()),
+        "accepted": bool(np.isfinite(se) and hit.mean() >= final.mean() - 2.0 * se),
     }
 
 

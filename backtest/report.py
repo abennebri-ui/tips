@@ -13,6 +13,7 @@ import argparse
 import logging
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from backtest import score
@@ -33,6 +34,7 @@ THREE_DECIMALS = ("log_loss", "brier")
 WORST_BIN = "largest miss in a bin holding a tenth of the lines"
 
 PRICE_SEASON = 2027
+POINTS = score.POINTS
 MATCHES_A_WEEK = 10
 MARGIN_COLUMNS = ["n", "matches", "implied", "observed", "margin", "se"]
 
@@ -52,7 +54,7 @@ def markdown(frame: pd.DataFrame) -> str:
 
 
 def _cell(column: object, value: object) -> str:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
+    if isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, float, np.number)):
         return str(value)
     if pd.isna(value):
         return ""
@@ -179,13 +181,31 @@ def _gate_table(decision: dict[str, object], later_matches: int) -> pd.DataFrame
     return pd.DataFrame(rows)
 
 
-def gate_note(decision: dict[str, object]) -> str:
+def gate_note(decision: dict[str, object], weight_on_all: float) -> str:
+    """The gate result in words, with the weight every line together would choose."""
     accepted = "accepted" if decision["accepted"] else "not accepted"
     return (
         f"Market weight fitted on the earlier half ({decision['first_half_lines']:,} lines): "
         f"{decision['fitted_weight']:.2f}. Setting nearer to it: {decision['chosen']}. "
-        f"On the later half ({decision['second_half_lines']:,} lines) it is {accepted} by the rule."
+        f"On the later half ({decision['second_half_lines']:,} lines) it is {accepted} by the rule. "
+        f"On every line together the fitted weight is {weight_on_all:.2f} "
+        "(not part of the rule: it has seen the lines it is scored on)."
     )
+
+
+def _by_line(lines: pd.DataFrame) -> pd.DataFrame:
+    """What the price implied, what the fair price said and what happened, per line."""
+    table = lines.assign(implied=POINTS / lines["price"], fair=POINTS * lines["p"])
+    grouped = table.groupby(["stat", "line"])
+    out = grouped.agg(
+        n=("hit", "size"),
+        matches=("match_id", "nunique"),
+        implied=("implied", "mean"),
+        fair=("fair", "mean"),
+        observed=("hit", "mean"),
+    ).reset_index()
+    out = out.assign(observed=POINTS * out["observed"])
+    return out.rename(columns={"implied": "price implies", "fair": "fair chance"})
 
 
 def price_sections(bets: pd.DataFrame, assumed_margin: float) -> tuple[list[Section], str]:
@@ -208,10 +228,11 @@ def price_sections(bets: pd.DataFrame, assumed_margin: float) -> tuple[list[Sect
             "Margin of the best price anywhere",
             margin.margin_table(lines, ["stat"], price="best")[["stat", *MARGIN_COLUMNS]],
         ),
+        ("Price, fair chance and result by stat and line", _by_line(lines)),
         ("Each chance scored on the same lines", _forecasts(lines, assumed_margin)),
         ("Gate settings on the later half of the matches", _gate_table(decision, later)),
     ]
-    return sections, gate_note(decision)
+    return sections, gate_note(decision, gate.fit_weight(lines, assumed_margin))
 
 
 def load_bets(folder: Path, priced_with: Path, fpl_root: Path) -> pd.DataFrame:
@@ -222,6 +243,7 @@ def load_bets(folder: Path, priced_with: Path, fpl_root: Path) -> pd.DataFrame:
     prices = schema.validate(pd.concat([schema.read(path) for path in files], ignore_index=True))
     table = pd.read_pickle(priced_with)
     lines = table[table["model"] == NEW]
+    appeared = fpl.load_player_matches(fpl_root, PRICE_SEASON)
     return join.to_bets(
         prices,
         lines,
@@ -229,6 +251,7 @@ def load_bets(folder: Path, priced_with: Path, fpl_root: Path) -> pd.DataFrame:
         fpl.load_matches(fpl_root, PRICE_SEASON).assign(season=PRICE_SEASON),
         shipped.load().rules,
         PRICE_SEASON,
+        appeared[appeared["minutes"] > 0],
     )
 
 

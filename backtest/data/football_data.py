@@ -78,7 +78,7 @@ def load_results(folder: Path, season: int) -> pd.DataFrame:
             "away": raw["AwayTeam"],
             "home_code": raw["HomeTeam"].map(TEAM_CODES),
             "away_code": raw["AwayTeam"].map(TEAM_CODES),
-            "referee": raw["Referee"].astype(str).str.strip(),
+            "referee": raw["Referee"].astype("string").str.strip(),
         }
     )
     for name, column in ODDS_COLUMNS.items():

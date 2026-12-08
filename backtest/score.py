@@ -29,20 +29,30 @@ POINTS = 100.0
 
 
 def clustered_se(residual: Array, groups: Array) -> float:
-    """Standard error of the mean residual when rows in a group move together."""
-    if len(residual) == 0:
+    """Standard error of the mean residual when rows in a group move together.
+
+    Measured around the mean, with the usual small-sample factor for the
+    number of groups. One group cannot give an error at all: that is infinite.
+    """
+    values = np.asarray(residual, dtype=float)
+    if len(values) == 0:
         return float("nan")
-    sums = pd.Series(np.asarray(residual, dtype=float)).groupby(np.asarray(groups)).sum()
-    return float(np.sqrt((sums.to_numpy() ** 2).sum()) / len(residual))
+    sums = pd.Series(values - values.mean()).groupby(np.asarray(groups)).sum().to_numpy()
+    if len(sums) < 2:
+        return float("inf")
+    factor = len(sums) / (len(sums) - 1)
+    return float(np.sqrt(factor * (sums**2).sum()) / len(values))
 
 
 def log_loss(p: Array, hit: Array) -> float:
+    """Mean negative log likelihood of the outcomes; lower is better."""
     clipped = np.clip(np.asarray(p, dtype=float), EPSILON, 1 - EPSILON)
     outcome = np.asarray(hit, dtype=float)
     return float(-np.mean(outcome * np.log(clipped) + (1 - outcome) * np.log(1 - clipped)))
 
 
 def brier(p: Array, hit: Array) -> float:
+    """Mean squared distance between the chance and the outcome."""
     return float(np.mean((np.asarray(p, dtype=float) - np.asarray(hit, dtype=float)) ** 2))
 
 
@@ -72,6 +82,8 @@ def summary(table: pd.DataFrame, by: list[str]) -> pd.DataFrame:
 
 def reliability(table: pd.DataFrame) -> pd.DataFrame:
     """Predicted against observed in ten probability bins; empty bins are left out."""
+    if table[["p", "hit"]].isna().any().any():
+        raise ValueError("a chance or an outcome is missing")
     edges = np.array(BIN_EDGES)
     index = np.clip(np.digitize(table["p"].to_numpy(float), edges[1:-1]), 0, len(edges) - 2)
     binned = table.assign(bin=[f"{edges[i]:.0%} to {edges[i + 1]:.0%}" for i in index], _i=index)
@@ -80,6 +92,7 @@ def reliability(table: pd.DataFrame) -> pd.DataFrame:
 
 
 def bin_passes(row: pd.Series) -> bool:
+    """Within two points for a big bin, within two standard errors for a small one."""
     tolerance = BIG_BIN_TOLERANCE if row["n"] >= BIG_BIN else 2.0 * row["se"]
     return bool(abs(row["gap"]) <= tolerance)
 

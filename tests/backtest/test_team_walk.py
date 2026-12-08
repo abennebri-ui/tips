@@ -75,6 +75,25 @@ def test_league_average_uses_last_season_until_enough_matches() -> None:
     assert frame[frame["season"] == 2024].iloc[0][["shots_avg"]].isna().all()
 
 
+def test_league_average_ignores_the_match_itself_and_others_on_the_same_day() -> None:
+    # Arrange: change one side's count in a late match of the second season
+    table = _table(matches_per_team=30)
+    target = table[(table["season"] == 2025)]["mid"].max()
+    same_day = table.loc[table["mid"] == target, "date"].iloc[0]
+    changed = table.assign(
+        shots=table["shots"].where(~((table["mid"] == target) & (table["home"] == 0)), 500.0)
+    )
+
+    # Act
+    before = team_walk.prepare(table)
+    after = team_walk.prepare(changed)
+
+    # Assert: nothing played that day sees the change
+    that_day = before["date"] == same_day
+    assert that_day.sum() == 4
+    assert (before.loc[that_day, "shots_avg"] == after.loc[that_day, "shots_avg"]).all()
+
+
 def test_run_prices_every_model_and_scores_against_the_count() -> None:
     out = team_walk.run(_table(), shipped.load(), first_season=2025)
 
