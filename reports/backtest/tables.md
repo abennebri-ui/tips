@@ -84,17 +84,17 @@ Gaps are observed minus predicted, in percentage points; a positive gap means th
 
 | stat | season | n | matches | predicted | observed | gap | se | log_loss |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| card | 2,026 | 7,403 | 377 | 14.13 | 15.89 | 1.76 | 0.46 | 0.431 |
-| card | 2,027 | 2,792 | 140 | 15.34 | 17.30 | 1.96 | 0.69 | 0.454 |
-| fouls | 2,026 | 22,788 | 380 | 30.69 | 30.62 | -0.06 | 0.36 | 0.489 |
-| fouls | 2,027 | 8,376 | 140 | 30.50 | 32.45 | 1.95 | 0.58 | 0.505 |
-| fouls_won | 2,026 | 22,788 | 380 | 29.47 | 29.11 | -0.35 | 0.35 | 0.462 |
-| fouls_won | 2,027 | 8,376 | 140 | 28.48 | 31.36 | 2.88 | 0.58 | 0.485 |
-| shots | 2,026 | 30,384 | 380 | 25.96 | 25.16 | -0.80 | 0.35 | 0.390 |
-| shots | 2,027 | 11,168 | 140 | 25.60 | 28.80 | 3.20 | 0.50 | 0.415 |
-| sot | 2,026 | 22,788 | 380 | 12.31 | 11.82 | -0.49 | 0.22 | 0.264 |
-| sot | 2,027 | 8,376 | 140 | 11.71 | 12.52 | 0.81 | 0.41 | 0.278 |
-| tackles | 2,026 | 30,384 | 380 | 36.42 | 35.28 | -1.14 | 0.38 | 0.480 |
+| card | 2026 | 7,403 | 377 | 14.13 | 15.89 | 1.76 | 0.46 | 0.431 |
+| card | 2027 | 2,792 | 140 | 15.34 | 17.30 | 1.96 | 0.69 | 0.454 |
+| fouls | 2026 | 22,788 | 380 | 30.69 | 30.62 | -0.06 | 0.36 | 0.489 |
+| fouls | 2027 | 8,376 | 140 | 30.50 | 32.45 | 1.95 | 0.58 | 0.505 |
+| fouls_won | 2026 | 22,788 | 380 | 29.47 | 29.11 | -0.35 | 0.35 | 0.462 |
+| fouls_won | 2027 | 8,376 | 140 | 28.48 | 31.36 | 2.88 | 0.58 | 0.485 |
+| shots | 2026 | 30,384 | 380 | 25.96 | 25.16 | -0.80 | 0.35 | 0.390 |
+| shots | 2027 | 11,168 | 140 | 25.60 | 28.80 | 3.20 | 0.50 | 0.415 |
+| sot | 2026 | 22,788 | 380 | 12.31 | 11.82 | -0.49 | 0.22 | 0.264 |
+| sot | 2027 | 8,376 | 140 | 11.71 | 12.52 | 0.81 | 0.41 | 0.278 |
+| tackles | 2026 | 30,384 | 380 | 36.42 | 35.28 | -1.14 | 0.38 | 0.480 |
 
 ### Predicted against observed in ten bins (starters, own count)
 
@@ -214,4 +214,120 @@ Gaps are observed minus predicted, in percentage points; a positive gap means th
 | yellows | Other top divisions | 14,216 | 1,777 | -0.83 | 0.56 | 80% to 90%: -1.4 (se 0.8) | trust |  |
 | yellows | Scottish lower divisions | 4,488 | 561 | -1.30 | 0.99 | 20% to 30%: -2.6 (se 1.9) | trust |  |
 | yellows | Top five leagues | 14,320 | 1,790 | 0.25 | 0.53 | 20% to 30%: +2.5 (se 1.1) | caution |  |
+
+## Bookmaker prices against results
+
+### What became of each pulled price
+
+| book | bet | line not priced | name not matched | void: did not play | void: did not start |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Bet365 | 2,356 | 1 | 60 | 1,344 | 902 |
+| Paddy Power | 2,385 | 1 | 0 | 16 | 0 |
+| Sky Bet | 835 | 0 | 5 | 326 | 0 |
+
+### Margin by bookmaker and whether he started
+
+| book | role | n | matches | implied | observed | margin | se |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Bet365 | starter | 2,356 | 40 | 53.12 | 45.80 | 7.32 | 0.87 |
+| Paddy Power | starter | 2,380 | 40 | 56.27 | 45.84 | 10.43 | 0.78 |
+| Paddy Power | substitute | 5 | 2 | 63.37 | 0 | 63.37 | 0.10 |
+| Sky Bet | starter | 591 | 20 | 57.40 | 44.50 | 12.90 | 1.44 |
+| Sky Bet | substitute | 244 | 20 | 60.43 | 11.07 | 49.36 | 2.55 |
+
+### Margin by bookmaker (starters)
+
+| book | n | matches | implied | observed | margin | se |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Bet365 | 2,356 | 40 | 53.12 | 45.80 | 7.32 | 0.87 |
+| Paddy Power | 2,380 | 40 | 56.27 | 45.84 | 10.43 | 0.78 |
+| Sky Bet | 591 | 20 | 57.40 | 44.50 | 12.90 | 1.44 |
+
+### Margin by bookmaker and stat (starters)
+
+| book | stat | n | matches | implied | observed | margin | se |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Bet365 | fouls | 785 | 40 | 62.52 | 55.41 | 7.11 | 1.64 |
+| Bet365 | shots | 785 | 40 | 58.11 | 49.68 | 8.43 | 1.58 |
+| Bet365 | sot | 786 | 40 | 38.73 | 32.32 | 6.42 | 1.32 |
+| Paddy Power | fouls | 796 | 40 | 65.39 | 55.53 | 9.86 | 1.57 |
+| Paddy Power | shots | 795 | 40 | 63.15 | 49.56 | 13.59 | 1.53 |
+| Paddy Power | sot | 789 | 40 | 40.13 | 32.32 | 7.81 | 1.18 |
+| Sky Bet | fouls | 179 | 20 | 66.17 | 49.16 | 17.01 | 4.41 |
+| Sky Bet | shots | 209 | 20 | 64.45 | 48.33 | 16.12 | 3.13 |
+| Sky Bet | sot | 203 | 20 | 42.41 | 36.45 | 5.95 | 2.67 |
+
+### Margin by bookmaker and price band (starters)
+
+| book | band | n | matches | implied | observed | margin | se |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Bet365 | 1 to 1.5 | 529 | 40 | 74.00 | 63.71 | 10.29 | 1.85 |
+| Bet365 | 1.5 to 2 | 887 | 40 | 59.57 | 53.55 | 6.02 | 1.54 |
+| Bet365 | 2 to 3 | 532 | 40 | 44.33 | 36.65 | 7.67 | 1.98 |
+| Bet365 | 3 and over | 408 | 40 | 23.47 | 17.65 | 5.82 | 1.70 |
+| Paddy Power | 1 to 1.5 | 763 | 40 | 75.49 | 63.04 | 12.45 | 1.77 |
+| Paddy Power | 1.5 to 2 | 835 | 40 | 59.99 | 49.22 | 10.77 | 1.37 |
+| Paddy Power | 2 to 3 | 403 | 40 | 43.72 | 35.24 | 8.49 | 2.07 |
+| Paddy Power | 3 and over | 379 | 40 | 22.71 | 15.04 | 7.67 | 1.56 |
+| Sky Bet | 1 to 1.5 | 189 | 20 | 76.01 | 60.32 | 15.69 | 3.66 |
+| Sky Bet | 1.5 to 2 | 222 | 20 | 60.29 | 42.34 | 17.95 | 2.45 |
+| Sky Bet | 2 to 3 | 93 | 20 | 44.18 | 37.63 | 6.54 | 3.97 |
+| Sky Bet | 3 and over | 87 | 18 | 23.72 | 22.99 | 0.74 | 3.53 |
+
+### Margin of the best price anywhere (starters)
+
+| stat | n | matches | implied | observed | margin | se |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| fouls | 796 | 40 | 57.08 | 55.53 | 1.55 | 1.58 |
+| shots | 795 | 40 | 52.07 | 49.56 | 2.51 | 1.61 |
+| sot | 796 | 40 | 34.26 | 32.29 | 1.98 | 1.24 |
+
+### Price, fair chance and result by stat and line (starters)
+
+| stat | line | n | matches | price implies | fair chance | observed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| fouls | 0.50 | 506 | 40 | 67.14 | 58.69 | 61.46 |
+| fouls | 1.50 | 290 | 40 | 49.92 | 40.84 | 45.17 |
+| shots | 0.50 | 455 | 40 | 55.37 | 46.57 | 49.01 |
+| shots | 1.50 | 188 | 40 | 58.75 | 46.18 | 50.53 |
+| shots | 2.50 | 131 | 40 | 56.74 | 42.03 | 48.85 |
+| shots | 3.50 | 21 | 17 | 52.02 | 37.42 | 57.14 |
+| sot | 0.50 | 783 | 40 | 36.50 | 29.95 | 32.31 |
+| sot | 1.50 | 13 | 13 | 49.55 | 41.01 | 30.77 |
+
+### Each chance scored on the same lines (starters)
+
+| chance from | n | matches | predicted | observed | gap | se | log_loss |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| new fair price | 2,387 | 40 | 42.60 | 45.79 | 3.19 | 0.86 | 0.634 |
+| bookmaker's own price, as it stands | 2,387 | 40 | 51.29 | 45.79 | -5.50 | 0.83 | 0.632 |
+| best price anywhere, less the assumed margin | 2,387 | 40 | 44.46 | 45.79 | 1.33 | 0.82 | 0.624 |
+| blend with 40% market weight | 2,387 | 40 | 43.34 | 45.79 | 2.45 | 0.84 | 0.627 |
+| blend with 20% market weight | 2,387 | 40 | 42.97 | 45.79 | 2.82 | 0.85 | 0.630 |
+
+### Results by the edge the fair price claimed (starters)
+
+| edge claimed | n | matches | price implies | fair chance | observed | observed less fair | se | return per pound | return se |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| below -20% | 926 | 40 | 48.01 | 32.42 | 41.14 | 8.73 | 1.45 | -0.18 | 0.03 |
+| -20% to -10% | 714 | 40 | 55.22 | 46.97 | 49.86 | 2.89 | 1.77 | -0.09 | 0.04 |
+| -10% to 0% | 458 | 40 | 55.11 | 51.97 | 51.09 | -0.88 | 2.47 | -0.08 | 0.05 |
+| 0% to 10% | 193 | 40 | 49.54 | 51.59 | 44.56 | -7.03 | 3.79 | -0.11 | 0.08 |
+| 10% and over | 96 | 37 | 39.11 | 45.59 | 37.50 | -8.09 | 4.77 | -0.15 | 0.15 |
+
+### Gate settings on the later half of the matches (starters)
+
+| setting | bets a week (10 matches) | n | matches | expected | observed | se | return_per_pound | return_se | accepted |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 40% market weight, 3% threshold | 18 | 36 | 18 | 42.33 | 41.67 | 7.62 | -0.01 | 0.27 | True |
+| 20% market weight, 5% threshold | 23.50 | 47 | 19 | 45.98 | 44.68 | 5.76 | 0.01 | 0.21 | True |
+
+### Gate settings on every match (starters; includes the fitting half)
+
+| setting | bets a week (10 matches) | n | matches | expected | observed | se | return_per_pound | return_se | accepted |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 40% market weight, 3% threshold | 22.75 | 91 | 36 | 41.87 | 37.36 | 4.82 | -0.16 | 0.15 | True |
+| 20% market weight, 5% threshold | 28.50 | 114 | 39 | 44.77 | 38.60 | 4.08 | -0.14 | 0.13 | True |
+
+Market weight fitted on the earlier half (1,193 lines): 0.98. Setting nearer to it: 40% market weight, 3% threshold. On the later half (1,194 lines) it is accepted by the rule. On every line together the fitted weight is 0.92 (not part of the rule: it has seen the lines it is scored on).
 
