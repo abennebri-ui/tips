@@ -113,3 +113,40 @@ def test_a_snapshot_never_pulled_is_counted(tmp_path) -> None:
 
 def test_no_rows_still_gives_a_verdict() -> None:
     assert verdict.offset_result(pd.DataFrame(), CHANCES, RULES)["verdict"]["n"] == 0
+
+
+def test_the_feed_check_reads_every_offset_on_disk(tmp_path) -> None:
+    api = _api(tmp_path, "2026-12-06T13:19:47Z")
+    archive = pd.DataFrame(
+        {
+            "match": ["everton-v-fulham.0abc"],
+            "team": ["Everton"],
+            "stat": ["shots"],
+            "line": [1.5],
+            "player": ["Thierno Barry"],
+            "bet365": [2.4],
+            "sky_bet": [None],
+            "paddy_power": [None],
+            "other": [2.4],
+            "other_book": ["Bet365"],
+        }
+    )
+
+    table = verdict.feed_check(api, [pull.Event("E1", KICK_OFF)], archive)
+
+    assert table == [
+        {
+            "offset": "40 minutes",
+            "book": "Bet365",
+            "archive prices": 1,
+            "compared": 1,
+            "agree": 1,
+            "share": 1.0,
+        }
+    ]
+
+
+def test_nothing_on_disk_gives_an_empty_feed_check(tmp_path) -> None:
+    api = Client(Settings(root=tmp_path, budget=10))
+
+    assert verdict.feed_check(api, [pull.Event("E1", KICK_OFF)], pd.DataFrame()) == []
