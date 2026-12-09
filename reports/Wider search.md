@@ -145,7 +145,7 @@ On the 40 matches of milestone 3: the share of the archive's owner-book prices t
 
 - **The question.** Is £149 a month (the Pro plan, [F: vendor page, 9 Dec]) worth it for this?
 - **What the trial settled.** On the evidence so far, the feed did not prove value. The bets the gate passes held their chance and made small, unproven gains.
-- **More time will not settle it.** At 40 minutes the standard error is about 6p per £1 over 125 matches. Proving a true +3p edge would need roughly 17 times as many matches, about seven seasons [I: arithmetic on the interval].
+- **More time will not settle it.** At 40 minutes the standard error is about 6p per £1 over 125 matches. Proving a true +3p edge would need roughly 17 times as many matches, about 2,100, or five to six full seasons [I: arithmetic on the interval].
 - **What the feed does that StatsHub does not:** full ladders at all three books, and a way to replay any time before kick-off.
 - **For the live search (Task 10),** StatsHub's `getOutliers` and `getPlayerStatsWithOdds` give the owner's three prices against other books without a subscription.
 
