@@ -86,7 +86,8 @@ We'll know we're right when **matchday scans produce 15 or more qualifying bets 
 - [x] Lower leagues: softer in the owner's experience (owner-reported, 8 December 2026; no source read confirms or denies it), but not a priority. Cover them where prices exist; do not build anything specifically for them.
 - [x] YouTube transcripts: resolved 8 December 2026. The two most relevant recordings were transcribed from the podcast's audio feed; findings are in the report's addendum.
 - [ ] Do the supplier's known weak points (position, lineups, absences) show up in shots, fouls and tackles prices as they do in goalscorer prices? Untested [I]. The API trial did not test it either: it had no lineup or absence data beyond who started. The four-week trial can show it.
-- [ ] UK Odds API trial: cancel before it converts to the £149 Pro plan? Recommended (`reports/Wider search.md` section 8). The owner decides; the vendor's cancel and renewal terms were not read.
+- [x] UK Odds API trial: decided by the owner, 9 December 2026: cancel at the end of the week, before it converts to the £149 Pro plan (as recommended in `reports/Wider search.md` section 8). The owner cancels it; no reminder set.
+- [x] Cap candidates at a price of 5? Decided by the owner, 9 December 2026: no cap. The season test's price bands are exploratory and stay a note beside picks.
 
 ## Risks
 | Risk | Likelihood | Impact | Mitigation |
