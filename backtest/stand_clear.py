@@ -81,6 +81,7 @@ JUDGED_COLUMNS = [
     "passes",
     "other_books",
     "hit",
+    "check",
 ]
 
 
@@ -190,6 +191,7 @@ def _judge_book(
         "final": found.get("final_chance"),
         "edge": found.get("edge"),
         "passes": bool(found["passes"]),
+        "check": bool(found.get("check", False)),
         "other_books": found["other_books"],
         "hit": own.hit,
     }

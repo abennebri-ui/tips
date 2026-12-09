@@ -1,0 +1,583 @@
+{
+ "requests spent so far": 854,
+ "offsets": {
+  "24 hours": {
+   "snapshots": {
+    "planned": 140,
+    "not pulled": 0,
+    "too stale": 0,
+    "used": 140,
+    "names not matched": 447,
+    "price rows": 1261632
+   },
+   "verdict": {
+    "label": "consistent with value, not proven",
+    "n": 3095,
+    "matches": 140,
+    "final": 0.29567392568659123,
+    "landed": 0.3033925686591276,
+    "landed_se": 0.007209142312025718,
+    "return_per_pound": 0.09707774035541196,
+    "return_low": -0.0021841439208443447,
+    "return_high": 0.19633962463166826,
+    "lines": 37747,
+    "gate": {
+     "market_weight": 0.9,
+     "threshold": 0.03,
+     "anchor_power": 1.07,
+     "min_other_books": 3,
+     "verify_gap": 0.1
+    }
+   },
+   "judged by status": {
+    "judged": 104892,
+    "line not priced": 32158,
+    "too few other books": 334
+   },
+   "passed bets come from": {
+    "by book": {
+     "Bet365": 2450,
+     "Paddy Power": 429,
+     "Sky Bet": 216
+    },
+    "by stat": {
+     "fouls_won": 1736,
+     "fouls": 596,
+     "sot": 356,
+     "shots": 291,
+     "card": 116
+    }
+   },
+   "stand-clear rates": {
+    "Bet365": {
+     "lines": 34261,
+     "share priced above the market chance": 0.1133
+    },
+    "Paddy Power": {
+     "lines": 33003,
+     "share priced above the market chance": 0.0428
+    },
+    "Sky Bet": {
+     "lines": 37628,
+     "share priced above the market chance": 0.011
+    }
+   },
+   "exploratory": {
+    "label": "exploratory: decides nothing",
+    "threshold 2%": {
+     "label": "consistent with value, not proven",
+     "n": 3683,
+     "matches": 140,
+     "final": 0.31576250339397227,
+     "landed": 0.3228346456692913,
+     "landed_se": 0.00672462743837903,
+     "return_per_pound": 0.05149245511811024,
+     "return_low": -0.03402458905039874,
+     "return_high": 0.13700949928661924
+    },
+    "threshold 5%": {
+     "label": "value shown",
+     "n": 2401,
+     "matches": 140,
+     "final": 0.2559309037900875,
+     "landed": 0.26364014993752605,
+     "landed_se": 0.008793933793731785,
+     "return_per_pound": 0.1514209078300708,
+     "return_low": 0.02269327556162537,
+     "return_high": 0.28014854009851625
+    },
+    "at 3%, by the skill's check flag (10% or more above the next best book)": {
+     "flagged": {
+      "label": "consistent with value, not proven",
+      "n": 2547,
+      "matches": 140,
+      "final": 0.20889568119356108,
+      "landed": 0.21515508441303494,
+      "landed_se": 0.00764859926853516,
+      "return_per_pound": 0.10286542104436593,
+      "return_low": -0.01691601206080584,
+      "return_high": 0.2226468541495377
+     },
+     "not flagged": {
+      "label": "value shown",
+      "n": 548,
+      "matches": 126,
+      "final": 0.6990027372262774,
+      "landed": 0.7135036496350365,
+      "landed_se": 0.017687470627114687,
+      "return_per_pound": 0.0701776989051095,
+      "return_low": 0.002251528249726867,
+      "return_high": 0.13810386956049214
+     }
+    },
+    "by stat at 3%": {
+     "card": {
+      "label": "consistent with value, not proven",
+      "n": 116,
+      "matches": 59,
+      "final": 0.16121810344827586,
+      "landed": 0.16379310344827586,
+      "landed_se": 0.029156797843381467,
+      "return_per_pound": 0.07183620689655172,
+      "return_low": -0.32759767624932695,
+      "return_high": 0.4712700900424304
+     },
+     "fouls": {
+      "label": "consistent with value, not proven",
+      "n": 596,
+      "matches": 127,
+      "final": 0.2215708053691275,
+      "landed": 0.23154362416107382,
+      "landed_se": 0.015820051895659843,
+      "return_per_pound": 0.24178633590604026,
+      "return_low": -0.024708581190291734,
+      "return_high": 0.5082812530023723
+     },
+     "fouls_won": {
+      "label": "consistent with value, not proven",
+      "n": 1736,
+      "matches": 139,
+      "final": 0.3606043202764977,
+      "landed": 0.3663594470046083,
+      "landed_se": 0.010337663205029358,
+      "return_per_pound": 0.09167659832949308,
+      "return_low": -0.018728292071301195,
+      "return_high": 0.20208148873028736
+     },
+     "shots": {
+      "label": "consistent with value, not proven",
+      "n": 291,
+      "matches": 106,
+      "final": 0.34993676975945015,
+      "landed": 0.3848797250859107,
+      "landed_se": 0.026801805818384303,
+      "return_per_pound": 0.253382733676976,
+      "return_low": -0.24024303514242346,
+      "return_high": 0.7470085024963755
+     },
+     "sot": {
+      "label": "consistent with value, not proven",
+      "n": 356,
+      "matches": 122,
+      "final": 0.10256348314606743,
+      "landed": 0.09550561797752809,
+      "landed_se": 0.014694180730046937,
+      "return_per_pound": -0.23839044943820223,
+      "return_low": -0.6106822190318003,
+      "return_high": 0.13390132015539588
+     }
+    }
+   }
+  },
+  "3 hours": {
+   "snapshots": {
+    "planned": 140,
+    "not pulled": 0,
+    "too stale": 0,
+    "used": 140,
+    "names not matched": 444,
+    "price rows": 1317321
+   },
+   "verdict": {
+    "label": "consistent with value, not proven",
+    "n": 2733,
+    "matches": 140,
+    "final": 0.29139897548481525,
+    "landed": 0.29527991218441274,
+    "landed_se": 0.007186955822131361,
+    "return_per_pound": 0.04413098664471277,
+    "return_low": -0.04946545572818447,
+    "return_high": 0.13772742901761,
+    "lines": 37830,
+    "gate": {
+     "market_weight": 0.9,
+     "threshold": 0.03,
+     "anchor_power": 1.07,
+     "min_other_books": 3,
+     "verify_gap": 0.1
+    }
+   },
+   "judged by status": {
+    "judged": 105407,
+    "line not priced": 32684,
+    "too few other books": 289
+   },
+   "passed bets come from": {
+    "by book": {
+     "Bet365": 2126,
+     "Paddy Power": 394,
+     "Sky Bet": 213
+    },
+    "by stat": {
+     "fouls_won": 1556,
+     "fouls": 526,
+     "sot": 307,
+     "shots": 246,
+     "card": 98
+    }
+   },
+   "stand-clear rates": {
+    "Bet365": {
+     "lines": 34648,
+     "share priced above the market chance": 0.0999
+    },
+    "Paddy Power": {
+     "lines": 33046,
+     "share priced above the market chance": 0.043
+    },
+    "Sky Bet": {
+     "lines": 37713,
+     "share priced above the market chance": 0.0115
+    }
+   },
+   "exploratory": {
+    "label": "exploratory: decides nothing",
+    "threshold 2%": {
+     "label": "consistent with value, not proven",
+     "n": 3287,
+     "matches": 140,
+     "final": 0.3118781867964709,
+     "landed": 0.31731061758442347,
+     "landed_se": 0.006559783443953047,
+     "return_per_pound": -0.002293468694858532,
+     "return_low": -0.08104031564812142,
+     "return_high": 0.07645337825840434
+    },
+    "threshold 5%": {
+     "label": "consistent with value, not proven",
+     "n": 2103,
+     "matches": 140,
+     "final": 0.25082952924393725,
+     "landed": 0.25392296718972895,
+     "landed_se": 0.008266145305159584,
+     "return_per_pound": 0.08513220851165004,
+     "return_low": -0.030982396313936192,
+     "return_high": 0.20124681333723626
+    },
+    "at 3%, by the skill's check flag (10% or more above the next best book)": {
+     "flagged": {
+      "label": "consistent with value, not proven",
+      "n": 2269,
+      "matches": 140,
+      "final": 0.20636637285147644,
+      "landed": 0.20890260026443366,
+      "landed_se": 0.007974899155121786,
+      "return_per_pound": 0.040208430630233584,
+      "return_low": -0.0729138337184434,
+      "return_high": 0.15333069497891055
+     },
+     "not flagged": {
+      "label": "consistent with value, not proven",
+      "n": 464,
+      "matches": 124,
+      "final": 0.7072157327586207,
+      "landed": 0.7176724137931034,
+      "landed_se": 0.020047203982980887,
+      "return_per_pound": 0.06331262370689655,
+      "return_low": -0.008542742010524726,
+      "return_high": 0.13516798942431785
+     }
+    },
+    "by stat at 3%": {
+     "card": {
+      "label": "too few to judge",
+      "n": 98,
+      "matches": 57,
+      "final": 0.15915,
+      "landed": 0.1836734693877551,
+      "landed_se": 0.032937368507171015,
+      "return_per_pound": 0.20747959183673467,
+      "return_low": -0.22074550225349113,
+      "return_high": 0.6357046859269605
+     },
+     "fouls": {
+      "label": "consistent with value, not proven",
+      "n": 526,
+      "matches": 129,
+      "final": 0.20656368821292775,
+      "landed": 0.22053231939163498,
+      "landed_se": 0.016373436409035866,
+      "return_per_pound": 0.2574994374524715,
+      "return_low": -0.04109431454503831,
+      "return_high": 0.5560931894499813
+     },
+     "fouls_won": {
+      "label": "consistent with value, not proven",
+      "n": 1556,
+      "matches": 139,
+      "final": 0.3575187017994859,
+      "landed": 0.35732647814910024,
+      "landed_se": 0.01039311825632248,
+      "return_per_pound": 0.06456635861182519,
+      "return_low": -0.055344918851830655,
+      "return_high": 0.18447763607548104
+     },
+     "shots": {
+      "label": "consistent with value, not proven",
+      "n": 246,
+      "matches": 96,
+      "final": 0.3574195121951219,
+      "landed": 0.36585365853658536,
+      "landed_se": 0.02793498634475765,
+      "return_per_pound": -0.03934541300813008,
+      "return_low": -0.3192455550129223,
+      "return_high": 0.2405547289966621
+     },
+     "sot": {
+      "label": "not value",
+      "n": 307,
+      "matches": 118,
+      "final": 0.09094429967426709,
+      "landed": 0.08794788273615635,
+      "landed_se": 0.012894538180609677,
+      "return_per_pound": -0.4102736156351791,
+      "return_low": -0.7263530914573113,
+      "return_high": -0.09419413981304697
+     }
+    }
+   }
+  },
+  "40 minutes": {
+   "snapshots": {
+    "planned": 140,
+    "not pulled": 0,
+    "too stale": 15,
+    "used": 125,
+    "names not matched": 405,
+    "price rows": 1152486
+   },
+   "verdict": {
+    "label": "consistent with value, not proven",
+    "n": 2215,
+    "matches": 125,
+    "final": 0.27546153498871334,
+    "landed": 0.27313769751693,
+    "landed_se": 0.00788945630156425,
+    "return_per_pound": 0.03033670257336342,
+    "return_low": -0.09291787495187744,
+    "return_high": 0.1535912800986043,
+    "lines": 33800,
+    "gate": {
+     "market_weight": 0.9,
+     "threshold": 0.03,
+     "anchor_power": 1.07,
+     "min_other_books": 3,
+     "verify_gap": 0.1
+    }
+   },
+   "judged by status": {
+    "judged": 94196,
+    "line not priced": 29413,
+    "too few other books": 248
+   },
+   "passed bets come from": {
+    "by book": {
+     "Bet365": 1760,
+     "Paddy Power": 271,
+     "Sky Bet": 184
+    },
+    "by stat": {
+     "fouls_won": 1276,
+     "fouls": 380,
+     "sot": 261,
+     "shots": 206,
+     "card": 92
+    }
+   },
+   "stand-clear rates": {
+    "Bet365": {
+     "lines": 30924,
+     "share priced above the market chance": 0.0952
+    },
+    "Paddy Power": {
+     "lines": 29562,
+     "share priced above the market chance": 0.0392
+    },
+    "Sky Bet": {
+     "lines": 33710,
+     "share priced above the market chance": 0.0099
+    }
+   },
+   "exploratory": {
+    "label": "exploratory: decides nothing",
+    "threshold 2%": {
+     "label": "consistent with value, not proven",
+     "n": 2655,
+     "matches": 125,
+     "final": 0.3027075706214689,
+     "landed": 0.2998116760828625,
+     "landed_se": 0.006855381570471109,
+     "return_per_pound": -0.010401830470809796,
+     "return_low": -0.11270623856322746,
+     "return_high": 0.09190257762160788
+    },
+    "threshold 5%": {
+     "label": "consistent with value, not proven",
+     "n": 1718,
+     "matches": 125,
+     "final": 0.23632817229336436,
+     "landed": 0.24039580908032596,
+     "landed_se": 0.009940857104416704,
+     "return_per_pound": 0.09107832188591386,
+     "return_low": -0.06509276801433206,
+     "return_high": 0.24724941178615978
+    },
+    "at 3%, by the skill's check flag (10% or more above the next best book)": {
+     "flagged": {
+      "label": "consistent with value, not proven",
+      "n": 1885,
+      "matches": 125,
+      "final": 0.19855618037135278,
+      "landed": 0.1946949602122016,
+      "landed_se": 0.008700065665207826,
+      "return_per_pound": 0.0283058350132626,
+      "return_low": -0.11589594919814182,
+      "return_high": 0.172507619224667
+     },
+     "not flagged": {
+      "label": "consistent with value, not proven",
+      "n": 330,
+      "matches": 106,
+      "final": 0.7147542424242425,
+      "landed": 0.7212121212121212,
+      "landed_se": 0.021746666326937947,
+      "return_per_pound": 0.04193726424242424,
+      "return_low": -0.03132764752117723,
+      "return_high": 0.11520217600602572
+     }
+    },
+    "by stat at 3%": {
+     "card": {
+      "label": "too few to judge",
+      "n": 92,
+      "matches": 48,
+      "final": 0.1543195652173913,
+      "landed": 0.14130434782608695,
+      "landed_se": 0.031008655107815673,
+      "return_per_pound": 0.08695652173913043,
+      "return_low": -0.39699270176145735,
+      "return_high": 0.5709057452397182
+     },
+     "fouls": {
+      "label": "consistent with value, not proven",
+      "n": 380,
+      "matches": 107,
+      "final": 0.1865281578947368,
+      "landed": 0.20526315789473684,
+      "landed_se": 0.019379593069883874,
+      "return_per_pound": 0.29525723,
+      "return_low": -0.05814546278560939,
+      "return_high": 0.6486599227856094
+     },
+     "fouls_won": {
+      "label": "consistent with value, not proven",
+      "n": 1276,
+      "matches": 125,
+      "final": 0.34064945141065833,
+      "landed": 0.33699059561128525,
+      "landed_se": 0.01084089663627407,
+      "return_per_pound": 0.00015344255485893568,
+      "return_low": -0.13430324369042645,
+      "return_high": 0.13461012880014434
+     },
+     "shots": {
+      "label": "consistent with value, not proven",
+      "n": 206,
+      "matches": 77,
+      "final": 0.31779708737864076,
+      "landed": 0.3058252427184466,
+      "landed_se": 0.037565413734205716,
+      "return_per_pound": 0.050151728640776654,
+      "return_low": -0.5194595860172253,
+      "return_high": 0.6197630432987786
+     },
+     "sot": {
+      "label": "consistent with value, not proven",
+      "n": 261,
+      "matches": 100,
+      "final": 0.09553371647509579,
+      "landed": 0.08045977011494253,
+      "landed_se": 0.013658242938335676,
+      "return_per_pound": -0.24340613026819927,
+      "return_low": -0.7511643127557532,
+      "return_high": 0.26435205221935476
+     }
+    }
+   }
+  }
+ },
+ "feed check": [
+  {
+   "offset": "24 hours",
+   "book": "Bet365",
+   "archive prices": 4663,
+   "compared": 4346,
+   "agree": 2873,
+   "share": 0.6611
+  },
+  {
+   "offset": "24 hours",
+   "book": "Paddy Power",
+   "archive prices": 2402,
+   "compared": 2225,
+   "agree": 1558,
+   "share": 0.7002
+  },
+  {
+   "offset": "24 hours",
+   "book": "Sky Bet",
+   "archive prices": 1166,
+   "compared": 1103,
+   "agree": 571,
+   "share": 0.5177
+  },
+  {
+   "offset": "3 hours",
+   "book": "Bet365",
+   "archive prices": 4663,
+   "compared": 4340,
+   "agree": 3623,
+   "share": 0.8348
+  },
+  {
+   "offset": "3 hours",
+   "book": "Paddy Power",
+   "archive prices": 2402,
+   "compared": 2228,
+   "agree": 1571,
+   "share": 0.7051
+  },
+  {
+   "offset": "3 hours",
+   "book": "Sky Bet",
+   "archive prices": 1166,
+   "compared": 1103,
+   "agree": 638,
+   "share": 0.5784
+  },
+  {
+   "offset": "40 minutes",
+   "book": "Bet365",
+   "archive prices": 4663,
+   "compared": 3652,
+   "agree": 3082,
+   "share": 0.8439
+  },
+  {
+   "offset": "40 minutes",
+   "book": "Paddy Power",
+   "archive prices": 2402,
+   "compared": 2234,
+   "agree": 1695,
+   "share": 0.7587
+  },
+  {
+   "offset": "40 minutes",
+   "book": "Sky Bet",
+   "archive prices": 1166,
+   "compared": 1104,
+   "agree": 714,
+   "share": 0.6467
+  }
+ ]
+}

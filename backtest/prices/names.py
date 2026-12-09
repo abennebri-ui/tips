@@ -56,13 +56,21 @@ def _same_surname(candidate: str, wanted: str) -> bool:
     return len(have) == 1 or len(want) == 1 or have[0][0] == want[0][0]
 
 
+def _same_initial(full: str, wanted: str) -> bool:
+    """First names do not contradict: either name is one word, or the initials agree."""
+    have, want = full.split(), wanted.split()
+    return len(have) < 2 or len(want) < 2 or have[0][0] == want[0][0]
+
+
 def find_player(name: str, roster: pd.DataFrame) -> int | None:
     """The roster player this name belongs to, or None unless exactly one fits.
 
     ``roster`` has ``player`` with normalised ``full`` and ``web`` names. Tried in
     turn: the full name, the short name, every word of one name inside the other,
     and the surname where the first names share an initial (so a price for an
-    absent player is not credited to a team-mate with the same surname).
+    absent player is not credited to a team-mate with the same surname). A
+    one-word short name counts only when the full name does not contradict the
+    first name ("Jack Fletcher" is not Tyler Fletcher, short name "Fletcher").
     """
     wanted = normalise(name)
     words = set(wanted.split())
@@ -73,7 +81,8 @@ def find_player(name: str, roster: pd.DataFrame) -> int | None:
         (roster["web"] == wanted) & (roster["web"] != ""),
         roster["full"].map(lambda full: _within(full, words)),
         roster["full"].map(lambda full: _same_surname(full, wanted)),
-        roster["web"].map(lambda web: _same_surname(web, wanted)),
+        roster["web"].map(lambda web: _same_surname(web, wanted))
+        & roster["full"].map(lambda full: _same_initial(full, wanted)),
     )
     for test in tests:
         found = roster.loc[test.astype(bool), "player"].unique()

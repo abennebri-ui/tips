@@ -278,3 +278,27 @@ def test_bets_say_whether_the_player_started() -> None:
 
     assert bool(bets.loc["Moisés Caicedo", "started"]) is True
     assert bool(bets.loc["Pedro Neto", "started"]) is False
+
+
+@pytest.mark.parametrize(
+    ("name", "code"),
+    [
+        ("Jack Fletcher", None),
+        ("Tyler Fletcher", 6),
+        ("T Fletcher", 6),
+        ("Fletcher", 6),
+        ("Morgan Gibbs-White", None),
+        ("Ben White", 5),
+    ],
+)
+def test_a_short_name_never_matches_a_different_first_name(name: str, code: int | None) -> None:
+    names = pd.DataFrame(
+        {
+            "player": [5, 6],
+            "first_name": ["Benjamin", "Tyler"],
+            "second_name": ["White", "Fletcher"],
+            "web_name": ["White", "Fletcher"],
+        }
+    )
+
+    assert join.find_player(name, join.roster_names(names)) == code

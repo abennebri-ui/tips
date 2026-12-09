@@ -297,3 +297,11 @@ def test_no_passed_bets_still_gives_every_field() -> None:
     found = stand_clear.verdict_of(_bets(50, 0.5, 0.5, 2.0).assign(passes=False))
 
     assert set(found) == set(stand_clear.VERDICT_KEYS) and found["landed"] is None
+
+
+def test_a_price_well_clear_of_the_next_best_carries_the_check_flag() -> None:
+    prices = _prices({"Bet365": 2.4, "Betfred": 2.0, "Coral": 1.9, "Unibet": 1.8})
+
+    judged = stand_clear.judge(prices, _chances(), SAME_RULE, PLAIN)
+
+    assert bool(judged.iloc[0]["check"]) is True

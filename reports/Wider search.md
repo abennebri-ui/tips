@@ -51,3 +51,102 @@ Labels: **[F]** read from the vendor's own API or spec, **[M]** measured here, *
 **Decision:** the trial can answer the question. History is deep enough for Task 6, so Task 5b (live snapshots) is not needed.
 
 **Size.** A full snapshot is about 4 MB, or about 160 KB gzipped. Bodies are stored gzipped under the git-ignored `data/ukodds/` [M].
+
+## 2. The pull (trial day 1)
+
+- **Snapshots.** 140 Premier League matches, 21 August to 6 December 2026, each read at 24 hours, 3 hours and 40 minutes before kick-off: 420 full snapshots, none failed [M].
+- **Requests.** 854 spent in all, probe included, against the client's cap of 1,500 and the plan's 5,000 an hour [M: spend ledger].
+- **Stale snapshots.** All 140 snapshots stand for the 24-hour and 3-hour times. 15 do not stand for the 40-minute time: early-season captures were too far before it. That leaves 125 matches at 40 minutes [M].
+- **Matching names.** Names are matched only among players who appeared in that match. In the first 34 matches checked, 98% of starters got a price from at least one of the owner's books [M]. About 3 priced names a match match no one. Most of these should be players who did not appear [I]. A few are spellings the matcher does not join, such as "Damian Martinez" for Emiliano Martínez, kept apart on purpose [M].
+- **Two matcher fixes made during the pull:**
+  - Letters like ø, ß and ı, and apostrophes, are now spelled out ("Ødegaard", "O'Shea").
+  - A one-word short name no longer matches a different first name. "Jack Fletcher" had been matched to Tyler Fletcher, and "Morgan Gibbs-White" to Ben White.
+
+  The second gap was also in milestone 3's matcher. A wrong match there that did not collide with another would not have been caught, so milestone 3's figures may carry a few mismatched names [U].
+
+## 3. The pre-registered test
+
+The gate as the skill ships it: 0.9 market, power 1.07, 3% edge, at least three other books, exchanges left out. Starters only. One bet per player, stat and line at the owner's best price. Errors are clustered by match. Source: `reports/backtest/stand_clear.json`, rebuilt by `python -m backtest.ukodds.verdict`.
+
+| Snapshot | Matches | Bets passed | Landed | Gate's chance | Return per £1 | 95% interval | Verdict |
+|---|---|---|---|---|---|---|---|
+| **40 minutes (the test)** | 125 | 2,215 | 27.3% | 27.5% | **+3.0p** | −9.3p to +15.4p | **consistent with value, not proven** |
+| 3 hours | 140 | 2,733 | 29.5% | 29.1% | +4.4p | −4.9p to +13.8p | consistent with value, not proven |
+| 24 hours | 140 | 3,095 | 30.3% | 29.6% | +9.7p | −0.2p to +19.6p | consistent with value, not proven |
+
+[M] What this says:
+- **The gate's chance is honest.** At every time, passed bets landed within one standard error of the chance the gate gave them, about 0.7 to 0.8 points. The market-heavy chance does what it claims.
+- **The return is positive at every time but proven at none.** At 40 minutes, the interval runs from losing 9p to winning 15p per £1.
+- **This is not milestone 3's result.** There, the bets the model called value lost 11 to 15p per £1 against StatsHub's reference [M: milestone 3]. The difference is the reference: this one is the best UK sportsbook price, exchanges out, with full ladders [I].
+
+**Where passed bets come from,** at 40 minutes [M]:
+- **By book:** Bet365 1,760, Paddy Power 271, Sky Bet 184.
+- **By stat:** fouls won 1,276, fouls 380, shots on target 261, shots 206, cards 92.
+
+**How often each book's price is above the market's chance** (all judged lines at 40 minutes) [M]:
+
+| Book | Lines judged | Share above the market's chance |
+|---|---|---|
+| Bet365 | 30,924 | 9.5% |
+| Paddy Power | 29,562 | 3.9% |
+| Sky Bet | 33,710 | 1.0% |
+
+**Volume.** About 18 bets a match pass at 40 minutes, so about 175 in a full round. That is far above the target of 15 a week. Volume is not the constraint; whether they are value is [M, I].
+
+## 4. Exploratory only: decides nothing
+
+These are cut after the fact. There are 2 thresholds × 3 times, plus 2 splits × 3 times, plus 5 stats × 3 times: 27 cuts. One or two would look good by chance alone [I].
+
+- **Threshold.** At 2%, returns were −1.0p, −0.2p and +5.2p at 40 minutes, 3 hours and 24 hours. At 5%, they were +9.1p, +8.5p and +15.1p. The 24-hour cut at 5% clears zero: +2.3p to +28.0p, 2,401 bets. It is one cut of many and is not adopted [M].
+- **The skill's check flag** (10% or more above the next best book), at 40 minutes:
+  - Flagged: 1,885 bets, landing 19.5%, +2.8p, interval −11.6p to +17.3p.
+  - Not flagged: 330 bets, landing 72.1%, +4.2p, interval −3.1p to +11.5p.
+
+  At 24 hours, the not-flagged cut clears zero: +7.0p, interval +0.2p to +13.8p, 548 bets [M]. The flagged bets are long shots, and the skill confirms them on screen before betting [F: SKILL.md step 2].
+- **By stat,** at 40 minutes:
+  - Fouls: +29.5p (−5.8p to +64.9p, 380 bets).
+  - Fouls won: +0.0p (1,276).
+  - Shots: +5.0p (206).
+  - Shots on target: −24.3p (261).
+  - Cards: too few (92).
+
+  Shots on target was negative at every time, and "not value" at 3 hours [M].
+
+## 5. The feed checked against StatsHub's archive
+
+On the 40 matches of milestone 3: the share of the archive's owner-book prices the feed matches exactly, for the same player, stat and line [M].
+
+| Book | 24 hours | 3 hours | 40 minutes | Archive prices compared at 40 min |
+|---|---|---|---|---|
+| Bet365 | 66% | 83% | 84% | 3,652 |
+| Paddy Power | 70% | 71% | 76% | 2,234 |
+| Sky Bet | 52% | 58% | 65% | 1,104 |
+
+- **When StatsHub stored its prices.** Agreement is highest at 40 minutes for every book, so its prices are most likely from close to kick-off rather than a day before. That closes the open question from milestone 3 only partly [I].
+- **Why Sky Bet agrees less.** Sky Bet quotes fractions, and rounding them to decimals may differ between the two sources. That was not checked [U].
+- **What the check shows.** The two feeds agree on most prices, which supports both as records of what was offered [I].
+
+## 6. What this does not show
+
+- **One season, one league, five stats,** 21 August to 6 December. Other leagues were not pulled.
+- **Prices are as captured, not as placed.** A price in a snapshot may already have moved, or been limited, when a bet goes on. Bet365's ladders standing clear 9.5% of the time may partly be slow updates in the feed [U].
+- **Books other than the owner's three are assumed to settle like the judged book** (ratio 1, as the gate assumes). Bet365 carries the count over. If the others mostly do not, the comparison favours Bet365 less than it looks [I].
+- **The fair chances carry 10% weight.** The result is mostly about the market reference, not the model.
+
+## 7. Decisions taken without asking (all before any result)
+
+- **Exchanges left out** of the reference, matching StatsHub's book list.
+- **The staleness rule** in section 1.
+- **The 10-match floor** for a verdict.
+- **Tackles not settled**, as FPL 2026/27 has no tackle counts.
+- **Lines beyond the walk-forward ladder** (for example shots 4.5 and up) counted as "line not priced".
+
+## 8. Recommendation on the feed (milestone 7)
+
+- **The question.** Is £149 a month (the Pro plan, [F: vendor page, 9 Dec]) worth it for this?
+- **What the trial settled.** On the evidence so far, the feed did not prove value. The bets the gate passes held their chance and made small, unproven gains.
+- **More time will not settle it.** At 40 minutes the standard error is about 6p per £1 over 125 matches. Proving a true +3p edge would need roughly 17 times as many matches, about seven seasons [I: arithmetic on the interval].
+- **What the feed does that StatsHub does not:** full ladders at all three books, and a way to replay any time before kick-off.
+- **For the live search (Task 10),** StatsHub's `getOutliers` and `getPlayerStatsWithOdds` give the owner's three prices against other books without a subscription.
+
+**Recommendation: cancel before the trial converts.** Keep the code: the client and the test can be re-run in a later trial or season [I].

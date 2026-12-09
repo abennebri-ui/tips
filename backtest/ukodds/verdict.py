@@ -111,6 +111,11 @@ def _exploratory(
         bets = stand_clear.one_per_line(stand_clear.judge(prices, chances, rules, gate))
         out[f"threshold {threshold:.0%}"] = stand_clear.verdict_of(bets)
     bets = stand_clear.one_per_line(judged)
+    flagged = bets["check"].fillna(False).astype(bool)
+    out["at 3%, by the skill's check flag (10% or more above the next best book)"] = {
+        "flagged": stand_clear.verdict_of(bets[flagged]),
+        "not flagged": stand_clear.verdict_of(bets[~flagged]),
+    }
     out["by stat at 3%"] = {
         stat: stand_clear.verdict_of(group) for stat, group in bets.groupby("stat")
     }
