@@ -15,8 +15,8 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-from dataclasses import replace
 from collections.abc import Iterator
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 

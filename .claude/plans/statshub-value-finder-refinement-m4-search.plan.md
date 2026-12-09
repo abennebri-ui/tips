@@ -163,9 +163,11 @@ The live scan is then rebuilt to look first where the answer says, using StatsHu
   Either way, every scan ends with the count line from step 10.
 - **Mirror**: SKILL.md step structure; the gate untouched.
 - **Validate**: dry run on one live matchday through the claude.ai upload, with the count recorded; `pytest`; skill example test.
+- **Done, 9 December 2026**: "consistent with value" branch. Passed bets came from every price band, so no band was cut; getOutliers' own cap of 10 stays. `candidates.py` was added: page 1 alone is 30 rows and the round about 1,400, too many to rank by hand. Local dry run on the 12 to 14 December round: 30 rows, 23 candidates, all marked `check`. Still to do: the dry run through the claude.ai upload, which the owner runs.
 
 #### Task 11: close
 - **Action**: Update the PRD (milestone 4 status; open questions on the feed, margin by price and supplier weak points), code review by an independent agent, fix findings, then format, lint, type-check, test with coverage, rebuild the package and push.
+- **Done, 9 December 2026**: PRD updated; independent review, with its HIGH findings fixed (scope read before prices, a duplicate line keeps the best edge, the stopping rule dropped); 603 tests pass; package rebuilt to `dist/`.
 
 ## Validation
 ```bash

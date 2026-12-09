@@ -19,9 +19,25 @@ Adam needs 5-10 minutes to place a bet: every pick is "bet at X or better", neve
 ## Scan
 
 ### 1. Candidate pool
-- `getOutliers` (minBookmakers 4), `getPropScreener` (hitRateFrom 40, odds 1.6-4.0, selectedDates for days ahead), `getPlayerTrends` (minWindow 10), `getTeamPropScreener` / `getTeamTrends` for team cards, corners, shots.
-- If `checkBet` returns `model` / `matchup` (paid plan), add StatsHub model picks to the pool and record their model p and which model (Franko / Hugo / Theo / consensus) where shown. StatsHub publishes no track record for these: they are inputs to test, never the verdict. If both come back null, say so once (the connector may not see the paid plan) and carry on without them.
-- Keep 10-15. Drop anyone not in the predicted/confirmed XI or with < 3 starts in his side's last 5 (`checkBet` availability, `recentRole`; batch 6 at a time). Run this check before any pricing: on 21 Nov 2026, 22 of 30 outlier-priced short legs were out of the predicted XI or fringe starters.
+The pool starts from price gaps, because that is what was tested. In the season test (Premier League, 14 Aug to 8 Dec 2026, `reports/Wider search.md`) the one gate, run at Adam's best price on every starter line, made a profit at all three scan times but did not clear zero at 95%. It is consistent with value, not proven: 40 min before kick-off +3.0p in the pound (2,215 bets, interval -9.3 to +15.4), 3 h +4.4p, 24 h +9.7p (3,095 bets, -0.2 to +19.6). So scan the day before or the morning of, and re-check once XIs are out.
+
+1. `getOutliers`: competitionId (or matchId), bookmaker [Bet365, Sky Bet, Paddy Power], minBookmakers 4, market [shots, shotsOnTarget, fouls, foulsWon], limit 30, sorted by edge (the default). Its other books are UK sportsbooks only, as in the test. Read pages 1 to 3 for each competition. Read further only if fewer than 15 candidates come out. getOutliers has no card market and caps prices at 10.
+2. Put the rows in one JSON list with only playerName, homeTeam, awayTeam, marketKey, marketType, line and bookmakers. From the skill's `scripts` folder run `python -m fairprice.candidates --top 20 < rows.json`. It judges each line once, at the best of Adam's three prices, against every other book in the row: the market chance is the best other price to the power 1.07, the edge is price x that chance - 1, and the 3% threshold applies. The model is left out at this stage. It returns the ranked candidates, each with `check` when the price is 10% or more above the next best, a count of how many are marked (`marked_check`), and a count of what was dropped and why. In the season test this market-only screen kept about 93% of the bets the full gate passed, and about 80% of what it kept went on to pass. Never rank the rows by hand: there are hundreds a round.
+3. Call `getPlayerStatsWithOdds` only for matches with a candidate; it gives both sides' prices at every book for step 9.
+4. Drop anyone not in the predicted or confirmed XI, or with fewer than 3 starts in his side's last 5 (`checkBet` availability and `recentRole`, 6 at a time). Do this before any pricing: on 21 Nov 2026, 22 of 30 outlier-priced short legs were out of the predicted XI or fringe starters. Take the top 15 to 20 survivors into steps 2 to 10.
+
+What the pool looks like, so it is not mistaken for a find. On 9 Dec 2026 the first 30 rows for the Premier League round of 12 to 14 Dec gave 23 candidates: every one at Bet365, every one marked `check`, most priced 5 to 10 and 20% to 80% above the next best book. A gap that size is usually a stale price, a different rule or a lineup the book has not caught up with (step 2). Bet365 voids non-starters in the Premier League, so its prices can be taken before the XI. Sky Bet and Paddy Power stand once he plays any part, so the step 8 command refuses them until the XI is confirmed.
+
+Two cautions from the season test. They are exploratory, found by splitting the results after the fact, so they decide nothing: say them beside a pick, never drop on them.
+- Shots on target lost money at every scan time.
+- Prices above 5 were about 60% of the passed bets and gave mixed results, from -13p to +6p in the pound depending on band and scan time. Prices of 5 and under made a profit in every band at every scan time.
+
+Step 9 uses every book StatsHub lists, including books outside the UK. That is stricter than this pre-screen, so a candidate can fail there because a book missing from its row prices higher.
+
+Other pools were not in the season test, so say "untested pool" beside any pick from them:
+- `getPropScreener` (hitRateFrom 40, odds 1.6-4.0, selectedDates for days ahead) and `getPlayerTrends` (minWindow 10).
+- `getTeamPropScreener` and `getTeamTrends` for team cards, corners and shots.
+- StatsHub model picks, if `checkBet` returns `model` or `matchup` (paid plan). Record their model p and which model (Franko, Hugo, Theo or consensus) where shown. StatsHub publishes no track record for these: they are inputs to test, never the verdict. If both come back null, say so once (the connector may not see the paid plan) and carry on without them.
 
 ### 2. Price hygiene (before believing any gap)
 - Only prices with age <= 2 h. Older = stale, ignore. `checkBet` and `getOutliers` can lag a book's screen: before quoting a price, run `getMatchOdds` with movement true (movementMarket = the stat, playerId, selection over, line) and use `nowOnScreen` when it differs from `current`.
@@ -159,7 +175,7 @@ That is the only edge requirement. There is no higher bar for one-sided markets 
 What it takes to pass: with the model neutral, a price about 6% above the next best book at 1.4 and about 8.5% above it at evens; less when the model also likes the bet, more when it does not. A model edge on its own, at a price no better than the other books', does not pass. On Premier League shots, shots on target and fouls expect none on most days: zero is a valid answer.
 
 Output, best edge first: Match | Bet | Book, price, age | Next best elsewhere | Model chance | Market chance | Final chance | Edge | Bet at X or better | Basis (rule assumed for that book, XI status, backtest mark, the command's warnings, `check` if present and what was confirmed, mechanism in one line). One risk line each; flag same-match correlation.
-Then the count, every scan: lines judged, passed, too few books to judge, waiting on line-ups. End with StatsHub links.
+Then the count, every scan: outlier rows read, candidates from the step 1 command, lines judged, passed, too few books to judge, waiting on line-ups. End with StatsHub links.
 
 ## Legs for multiples and bet builders
 Principle: a multiple is only value if every leg is value. Margin compounds: four legs each 4% below fair make a multiple about 15% below fair. Short prices also hide model error: at 1.25 the difference between 80% and 85% is the whole edge. So legs go through the same pricing and the same gate (steps 2-10) as singles, just at short odds.

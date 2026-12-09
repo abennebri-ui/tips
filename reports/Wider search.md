@@ -111,6 +111,18 @@ These are cut after the fact. There are 2 thresholds × 3 times, plus 2 splits �
   - Cards: too few (92).
 
   Shots on target was negative at every time, and "not value" at 3 hours [M].
+- **By price,** passed bets, return per £1 [M]. These are 6 more bands × 3 times, so the cuts above now number 45:
+
+  | Price | 24 h | 3 h | 40 min | Bets at 24 h |
+  |---|---|---|---|---|
+  | up to 1.5 | +9.4p | +8.3p | +9.1p | 416 |
+  | 1.5 to 2 | +10.8p | +12.3p | +11.5p | 221 |
+  | 2 to 3 | +17.3p | +12.5p | +11.2p | 324 |
+  | 3 to 5 | +27.0p | +28.5p | +20.4p | 348 |
+  | 5 to 10 | +3.9p | −2.7p | −13.2p | 876 |
+  | over 10 | +5.8p | −3.6p | +5.4p | 910 |
+
+  Prices of 5 and under were positive in every band at every time; above 5, about 60% of the bets, they were mixed. No intervals were worked out for these bands. Not adopted.
 
 ## 5. The feed checked against StatsHub's archive
 
@@ -150,3 +162,12 @@ On the 40 matches of milestone 3: the share of the archive's owner-book prices t
 - **For the live search (Task 10),** StatsHub's `getOutliers` and `getPlayerStatsWithOdds` give the owner's three prices against other books without a subscription.
 
 **Recommendation: cancel before the trial converts.** Keep the code: the client and the test can be re-run in a later trial or season [I].
+
+## 9. The live search (Task 10, 9 December)
+
+- **The pool now starts from `getOutliers`,** restricted to the owner's three books, four or more books, and shots, shots on target, fouls and fouls won. Its other books are UK sportsbooks only, as in the test [F: the tool's own filter note]. It has no card market and caps prices at 10 by default [F].
+- **A new command, `fairprice.candidates`,** ranks the rows by the market alone: the owner's best price against the best other price to the power 1.07, at the 3% threshold. On the season's bets this screen kept 92.3% to 93.4% of the bets the full gate passed (by scan time), and 78.7% to 80.6% of the lines it kept went on to pass [M].
+- **No stopping rule.** getOutliers sorts by its own edge, the best price ÷ the average − 1. On 5 rows checked by hand, the average covered exactly the books the row lists, the judged one included. With 4 or more books, a line then clears 3% only if that edge is at least about 2.2% [I: worked out from the two formulas]. Neither assumption is confirmed by StatsHub, and the rule would rarely end a scan: on the 12 to 14 December round, row 650 of 1,415 still showed 6.9% [M]. So the skill reads a fixed 3 pages instead.
+- **Dry run,** 9 December, first page (30 rows) for the 12 to 14 December Premier League round: 23 candidates, 7 under the threshold [M]. All 23 were at Bet365, all marked `check`, most priced 5 to 10 and 20% to 80% above the next best book. One row listed Ezri Konsa in Arsenal v Bournemouth, which looks like a StatsHub team error; the XI check in step 1 would catch it [U].
+- **Not aligned on purpose.** Step 9 still uses every book StatsHub lists, including books outside the UK. That is stricter than the test's reference, so some candidates will fail there [I].
+
