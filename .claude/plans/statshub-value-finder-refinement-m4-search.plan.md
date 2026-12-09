@@ -37,15 +37,15 @@ The live scan is then rebuilt to look first where the answer says, using StatsHu
 3. **Snapshot times:** 24 hours, 3 hours (before line-ups) and 40 minutes (after line-ups) before kick-off. Line-ups are normally out about an hour before kick-off [I].
 4. **The test is on the Premier League**, where outcomes are in hand (FPL Core Insights covers 2026/27 shots, shots on target, fouls, fouls won and cards; tackles are not in it). Other leagues are measured for margins and how often the owner's books stand clear, but not settled, because no free source gives their players' fouls [M: milestone 3]. Tackles are measured for margin only.
 5. **Gate as shipped.** The gate is 0.9 market and 0.1 model, power 1.07, 3% edge, at least three other books. The reference is the best price at the other books, so the test uses exactly what the skill uses. The 3% and the power are not re-tuned on this data. A second, exploratory pass shows what the result would be at other thresholds and is labelled exploratory.
-6. **Pass mark, fixed now, before any price is pulled.** Taken over every bet the gate passes on starters, at the 40-minute snapshot, one bet per player, stat and line (the owner's best price):
+6. **Pass mark, fixed now, before any price is pulled.** Taken over every bet the gate passes on starters, at the 40-minute snapshot, one bet per player, stat and line. The bet goes to the owner's best price, chosen on price alone; if that price cannot be judged, the line has no bet. Chances are the shipped model's (`new`). The gate settings are pinned in `backtest/stand_clear.py` (`PREREGISTERED_GATE`, checked against `constants.json` by a test), and `run` takes no gate argument:
    - **"Value shown"**: return per £1 above zero with the 95% interval (clustered by match) above zero, and the hit rate at least the gate's final chance less two standard errors.
    - **"Consistent with value, not proven"**: return at or above zero, or the interval spanning zero, while the hit rate check holds.
    - **"Not value"**: the hit rate falls short of the final chance by more than two standard errors, or return is below zero with the interval below zero.
-   - Fewer than 100 passed bets: "too few to judge", with the count and return stated.
+   - Fewer than 100 passed bets, or bets from fewer than 10 matches: "too few to judge", with the count and return stated. The 10-match floor was added on 9 December 2026, in review, before any price was pulled. With very few matches, the clustered errors cannot be trusted.
    The 3-hour and 24-hour snapshots get the same three verdicts, reported separately. They are not pooled with the 40-minute one, because the same bet at three times is one bet, not three.
 7. **Bets only on starters, judged under each book's own rule.** This uses the settlement rules from milestone 2, as the price backtest did.
 8. **Raw vendor data never enters the repository.** It goes under the git-ignored `data/ukodds/` folder, kept in its own directory and read as untrusted. Only summary tables are committed. The repo is public, and I found no terms of use on the vendor's site permitting redistribution [U].
-9. **Cost is requests, not tokens.** Pulls run as plain Python with no agents. Each match needs about 1 request for its capture list and 2 per full-package snapshot, so about 7 per match at three times [C from the vendor's "package=full costs 2"]. All 150 or so Premier League matches this season come to about 1,050 requests, a fraction of the 5,000 an hour allowed. Five more leagues, for margins only, would add about 5,000.
+9. **Cost is requests, not tokens.** Pulls run as plain Python with no agents. Each match needs 2 requests per full-package snapshot, so 6 per match at three times [C from the vendor's "package=full costs 2"]. The capture list is read only in the probe. All 150 or so Premier League matches this season come to about 900 requests, a fraction of the 5,000 an hour allowed. The client keeps a spend ledger on disk (`data/ukodds/spent.json`) and refuses a call that would pass its budget (1,500 by default) across every run. Five more leagues, for margins only, would add about 5,000.
 
 ## Patterns to Mirror
 | Category | Source | Pattern |
@@ -53,7 +53,7 @@ The live scan is then rebuilt to look first where the answer says, using StatsHu
 | Pulled price rows | `backtest/prices/schema.py:1-40` | One row per match, player, stat and line; validated at read; prices bounded |
 | Joining prices to outcomes | `backtest/prices/join.py:89-150` (`_within`, `_same_surname`, `_match_ids`) | Name matching with initial check; refuse unknown teams; one row per key |
 | Settlement per book | `backtest/prices/join.py:137-190` (`bet_kind`, `_status`) | Void or count per book's rule |
-| The gate | `skills/statshub-value-finder/scripts/fairprice/gate.py` (`verdict`, `_one_sided_reference`) | Import it, never re-implement it |
+| The gate | `skills/statshub-value-finder/scripts/fairprice/gate.py` (`verdict`, `one_sided_reference`) | Import it, never re-implement it |
 | Clustered errors, scores | `backtest/score.py` (`clustered_se`, `reliability`) | By match, centred |
 | Report tables | `backtest/report.py` (`markdown`, `_write`, `price_sections`) | Section list of (title, frame); markdown writer |
 | Measured settings into constants | `measurement/export_constants.py` (`read_gate`) | Measured file to constants block, with sample and interval |
@@ -128,7 +128,7 @@ The live scan is then rebuilt to look first where the answer says, using StatsHu
 
 #### Task 6: pull
 - **Action**: For every finished Premier League match this season that history covers, take snapshots at the three offsets. Then do the same for La Liga, Serie A, Bundesliga, Ligue 1 and the Championship, for margins and stand-clear rates only. Write the parser against the real responses (Task 1's tests get fixtures trimmed from them).
-- **Validate**: requests used against the plan; rows per match; no match missing a snapshot without a logged reason.
+- **Validate**: requests used against the plan; rows per match; no match missing a snapshot without a logged reason. Every snapshot's own capture time must be before kick-off. A capture at or after kick-off is dropped and logged, because "at or before" is the vendor's promise and the client does not check it.
 
 #### Task 7: check the feed against StatsHub
 - **Action**: On the 40 matches of milestone 3, compare the feed's last prices before kick-off with the StatsHub archive, book by book, for the same player, stat and line. Report the share that agree exactly, and, for those that differ, which capture time they match. That dates StatsHub's stored prices (the open [U] in milestone 3) and checks the feed against an independent copy.

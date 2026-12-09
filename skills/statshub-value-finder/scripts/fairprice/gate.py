@@ -119,7 +119,7 @@ def verdict(price: float, model: float, reference: Reference, gate: GateConstant
     return {**out, "next_best_elsewhere": _round(reference.next_best), "check": check}
 
 
-def _one_sided_reference(
+def one_sided_reference(
     candidates: Sequence[tuple[float, float]], gate: GateConstants
 ) -> Reference:
     """Reference from other books' prices, each with the ratio that converts its rule."""
@@ -196,7 +196,7 @@ def _player_book(
         their_model = float(theirs[line]["p_over"])
         if model > 0 and their_model > 0:
             candidates.append((their_price, model / their_model))
-    return verdict(price, model, _one_sided_reference(candidates, gate), gate)
+    return verdict(price, model, one_sided_reference(candidates, gate), gate)
 
 
 def _check_priced(priced: Mapping[str, Any], line: str, where: str) -> None:
@@ -252,7 +252,7 @@ def _one_sided_team(
     verdicts = {}
     for book, price in books.items():
         elsewhere = [other for name, other in books.items() if name != book]
-        reference = _one_sided_reference([(other, 1.0) for other in [*others, *elsewhere]], gate)
+        reference = one_sided_reference([(other, 1.0) for other in [*others, *elsewhere]], gate)
         verdicts[book] = verdict(price, p_over, reference, gate)
     return {OVER: verdicts}
 

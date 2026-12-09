@@ -7,7 +7,7 @@ dependencies = ["numpy", "scipy"]
 
 [project.optional-dependencies]
 dev = ["pytest", "pytest-cov", "ruff", "black", "isort", "mypy"]
-measurement = ["pandas", "statsmodels", "pyreadr"]
+measurement = ["pandas", "statsmodels", "pyreadr", "requests"]
 
 [tool.pytest.ini_options]
 pythonpath = ["skills/statshub-value-finder/scripts", "."]
