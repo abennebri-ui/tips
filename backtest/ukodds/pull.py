@@ -5,8 +5,12 @@ kick-off (2 requests each). Times are sent in UTC whatever zone the kick-off
 was given in. Endpoints as the vendor's historical odds page shows them (read
 9 December 2026); the parameters are checked on the first real call.
 
-Whoever reads a snapshot must still check the capture time it reports is
-before kick-off: "at or before" is the vendor's promise, not checked here.
+A snapshot reports the capture it resolved to, which can be well before the
+time asked for: early in the season captures were about hourly. ``counts``
+decides, by a rule fixed before the pull (9 December 2026), whether a
+snapshot stands for its offset: captured before kick-off and no more than
+``MAX_LAG`` before the time asked for. For the 40-minute snapshot that means
+40 to 60 minutes before kick-off, after line-ups are normally out.
 """
 
 from __future__ import annotations
@@ -25,6 +29,7 @@ from backtest.ukodds.client import ApiError, Client, KnownMissing
 LOG = logging.getLogger("backtest.ukodds.pull")
 
 OFFSETS = (24.0, 3.0, 40 / 60)  # hours before kick-off: day before, before line-ups, after
+MAX_LAG = {24.0: timedelta(hours=3), 3.0: timedelta(hours=1), 40 / 60: timedelta(minutes=20)}
 FULL_PACKAGE_COST = 2
 FAILURES_IN_A_ROW = 5
 EVENT_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
@@ -65,7 +70,6 @@ def _calls(event: Event, offsets: Sequence[float]) -> list[Call]:
                 "captured_at": _stamp(event.kick_off - timedelta(hours=hours)),
                 "match": "at_or_before",
                 "package": "full",
-                "odds_format": "decimal",
             },
             FULL_PACKAGE_COST,
         )
@@ -107,3 +111,13 @@ def run(calls: Sequence[Call], api: Client) -> list[Path | None]:
             if failures >= FAILURES_IN_A_ROW:
                 raise ApiError(f"{failures} calls in a row failed; stopping the pull") from error
     return saved
+
+
+def counts(hours: float, kick_off: datetime, captured: datetime) -> bool:
+    """Whether a snapshot captured at ``captured`` stands for ``hours`` before kick-off."""
+    if hours not in MAX_LAG:
+        raise ValueError(f"no lag rule for a snapshot {hours} hours before kick-off")
+    if kick_off.tzinfo is None or captured.tzinfo is None:
+        raise ValueError("kick-off and capture times must carry a time zone")
+    asked = kick_off - timedelta(hours=hours)
+    return asked - MAX_LAG[hours] <= captured <= asked and captured < kick_off

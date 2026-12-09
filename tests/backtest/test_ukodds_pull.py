@@ -132,3 +132,32 @@ def test_calls_known_to_have_nothing_are_skipped_free_and_do_not_stop_the_pull(t
 
     assert saved[:4] == [None] * 4 and saved[4] is not None
     assert again.used == first.used == 12
+
+
+@pytest.mark.parametrize(
+    ("minutes_before", "expected"),
+    [(40, True), (45, True), (60, True), (61, False), (91, False), (39, False)],
+)
+def test_the_last_snapshot_counts_only_between_forty_and_sixty_minutes_out(
+    minutes_before, expected
+) -> None:
+    captured = KICK_OFF - timedelta(minutes=minutes_before)
+
+    assert pull.counts(40 / 60, KICK_OFF, captured) is expected
+
+
+def test_the_earlier_snapshots_allow_a_wider_gap() -> None:
+    assert pull.counts(3.0, KICK_OFF, KICK_OFF - timedelta(hours=3, minutes=59))
+    assert not pull.counts(3.0, KICK_OFF, KICK_OFF - timedelta(hours=4, minutes=1))
+    assert pull.counts(24.0, KICK_OFF, KICK_OFF - timedelta(hours=26))
+
+
+def test_an_offset_without_a_rule_is_refused() -> None:
+    with pytest.raises(ValueError, match="no lag rule"):
+        pull.counts(2.0, KICK_OFF, KICK_OFF - timedelta(hours=2))
+
+
+def test_the_snapshot_call_sends_only_parameters_the_api_lists() -> None:
+    call = pull.plan([pull.Event("E1", KICK_OFF)], offsets=(1.0,))[0]
+
+    assert set(call.params) == {"captured_at", "match", "package"}

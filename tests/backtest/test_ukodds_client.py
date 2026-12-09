@@ -36,7 +36,8 @@ def test_a_response_is_written_to_disk_before_anything_reads_it(tmp_path) -> Non
 
     path = api.get("/v1/football/events", {"schedule_date": "2026-12-06"})
 
-    assert json.loads(path.read_text(encoding="utf-8")) == {"data": [1]}
+    assert client.read(path) == {"data": [1]}
+    assert path.name.endswith(".json.gz")
     assert path.is_relative_to(tmp_path / "raw")
     files = client.Files.of(tmp_path, "/v1/football/events", {"schedule_date": "2026-12-06"})
     meta = json.loads(files.meta.read_text(encoding="utf-8"))
@@ -101,6 +102,16 @@ def test_a_failed_call_leaves_no_body_behind(tmp_path) -> None:
     with pytest.raises(client.ApiError, match="400"):
         api.get("/v1/x", {})
     assert not (tmp_path / "raw").exists()
+
+
+def test_a_saved_body_with_a_constant_no_feed_should_send_is_refused_on_reading(tmp_path) -> None:
+    import gzip
+
+    body = tmp_path / "x.json.gz"
+    body.write_bytes(gzip.compress(b"[Infinity]"))
+
+    with pytest.raises(ValueError, match="not allowed"):
+        client.read(body)
 
 
 def test_nothing_there_is_remembered_and_not_paid_for_twice(tmp_path) -> None:

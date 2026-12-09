@@ -9,7 +9,7 @@ check that it is JSON, so a pull can be re-read without spending requests again
 and an interrupted pull resumes where it stopped. Files are written whole or
 not at all. Under the root:
 
-  raw/<path>/<hash>.json      the body
+  raw/<path>/<hash>.json.gz   the body, gzipped (a full snapshot is ~4 MB raw)
   meta/<path>/<hash>.json     what was asked, the status, when
   missing/<path>/<hash>.json  the API said there is nothing (404); not asked again
   spent.json                  requests spent across every run, against the budget
@@ -24,6 +24,7 @@ the first call): base URL ``https://api.ukoddsapi.com``, key in ``X-Api-Key``,
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 import os
@@ -111,10 +112,21 @@ def brief(text: str) -> str:
 
 def _write_whole(target: Path, text: str) -> None:
     """Write to a temporary file beside the target, then swap it in."""
+    _write_bytes_whole(target, text.encode("utf-8"))
+
+
+def _write_bytes_whole(target: Path, data: bytes) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     part = target.with_name(target.name + ".part")
-    part.write_text(text, encoding="utf-8")
+    part.write_bytes(data)
     os.replace(part, target)
+
+
+def read(body: Path) -> Any:
+    """A saved body, decoded. The only way bodies should be read."""
+    return json.loads(
+        gzip.decompress(body.read_bytes()).decode("utf-8"), parse_constant=_reject_constant
+    )
 
 
 def _reject_constant(name: str) -> float:
@@ -144,7 +156,7 @@ class Files:
         asked = json.dumps([path, sorted((str(k), str(v)) for k, v in params.items())])
         name = f"{hashlib.sha256(asked.encode()).hexdigest()[:16]}.json"
         return cls(
-            root / "raw" / folder / name,
+            root / "raw" / folder / (name + ".gz"),
             root / "meta" / folder / name,
             root / "missing" / folder / name,
         )
@@ -196,7 +208,7 @@ class Client:
             raise ApiError(f"{path}: HTTP {response.status}: {brief(response.text)}")
         _check_json(path, response.text)
         _write_whole(files.meta, json.dumps(_record(path, params, response.status), indent=1))
-        _write_whole(files.body, response.text)
+        _write_bytes_whole(files.body, gzip.compress(response.text.encode("utf-8"), 6))
         return files.body
 
     def _send(self, path: str, params: Mapping[str, Any], cost: int) -> Response:
