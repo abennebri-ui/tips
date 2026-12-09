@@ -499,7 +499,6 @@ def price_match(request: Mapping[str, Any], constants: Constants) -> dict[str, A
         "constants_version": constants.version,
         "constants_generated": constants.generated,
         "assumptions": {
-            "one_sided_margin": constants.assumptions.one_sided_margin,
             "p_appear_if_benched": constants.assumptions.p_appear_if_benched,
         },
         "teams": _team_output(request, means, constants),

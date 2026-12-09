@@ -171,3 +171,13 @@ On the 40 matches of milestone 3: the share of the archive's owner-book prices t
 - **Dry run,** 9 December, first page (30 rows) for the 12 to 14 December Premier League round: 23 candidates, 7 under the threshold [M]. All 23 were at Bet365, all marked `check`, most priced 5 to 10 and 20% to 80% above the next best book. One row listed Ezri Konsa in Arsenal v Bournemouth, which looks like a StatsHub team error; the XI check in step 1 would catch it [U].
 - **Not aligned on purpose.** Step 9 still uses every book StatsHub lists, including books outside the UK. That is stricter than the test's reference, so some candidates will fail there [I].
 
+- **Live run of the packaged skill,** 9 December, Man City v Chelsea (12 December). It was run by a separate agent reading the skill from scratch, not through the claude.ai upload. The steps ran as follows [M]:
+  - 120 outlier rows from 4 pages gave 10 candidates, all at Bet365, all shots on target, all marked `check`.
+  - 8 of the 10 went at the XI check: injured, or not starting.
+  - Pedro Neto's two shots-on-target lines both passed the gate, at Bet365 10.0 and 2.375.
+  - Both pass on the price gap alone: the model's chance was below the market's.
+
+  Bet365 had not moved those prices since 8 December, while getMatchOdds' header said Bet365 was last refreshed a day earlier. They are more likely stale than value [I]. Sky Bet and Paddy Power had no player prices yet. The run found these faults in the skill, all fixed:
+  - Step 2 named a field StatsHub does not return (`nowOnScreen`).
+  - Step 9 credited checkBet with price ages it does not give.
+  - Step 1 dropped the player ids the XI check needs, had no page limit, and ran the XI check after the price fetch.

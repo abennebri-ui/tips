@@ -323,3 +323,9 @@ def test_bench_chance_reported_is_the_one_priced(request_data, constants) -> Non
 
     reported = reply["assumptions"]["p_appear_if_benched"]
     assert all(row.p_appear == reported for row in constants.minutes.bench.values())
+
+
+def test_reply_does_not_report_the_retired_flat_margin(request_data, constants) -> None:
+    reply = price_match(request_data, constants)
+
+    assert "one_sided_margin" not in reply["assumptions"]
