@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
@@ -161,3 +162,28 @@ def test_the_snapshot_call_sends_only_parameters_the_api_lists() -> None:
     call = pull.plan([pull.Event("E1", KICK_OFF)], offsets=(1.0,))[0]
 
     assert set(call.params) == {"captured_at", "match", "package"}
+
+
+def _page(page: int, total: int, *rows: tuple[str, str, str]) -> Response:
+    events = [{"event_id": e, "league_name": league, "kickoff_utc": ko} for e, league, ko in rows]
+    return Response(
+        200, json.dumps({"meta": {"page": page, "total_pages": total}, "events": events})
+    )
+
+
+def test_events_are_read_across_pages_and_kept_to_the_exact_league(tmp_path) -> None:
+    api = _api(
+        tmp_path,
+        _page(
+            1,
+            2,
+            ("E2", "English Premier League", "2026-12-06T16:30:00Z"),
+            ("X1", "Armenia Premier League", "2026-12-06T12:00:00Z"),
+        ),
+        _page(2, 2, ("E1", "English Premier League", "2026-12-06T14:00:00Z")),
+    )
+
+    found = pull.events(api, "2026-12-06", "2026-12-06")
+
+    assert [event.event_id for event in found] == ["E1", "E2"]
+    assert found[0].kick_off == KICK_OFF.replace(hour=14)

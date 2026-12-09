@@ -12,10 +12,33 @@ import unicodedata
 
 import pandas as pd
 
+LETTERS = str.maketrans(
+    {
+        "ø": "o",
+        "Ø": "O",
+        "ß": "ss",
+        "ı": "i",
+        "æ": "ae",
+        "Æ": "Ae",
+        "œ": "oe",
+        "đ": "d",
+        "Đ": "D",
+        "ł": "l",
+        "Ł": "L",
+        "þ": "th",
+    }
+)
+APOSTROPHES = re.compile(r"['’`´]")
+
 
 def normalise(name: str) -> str:
-    """Lower case, accents and punctuation removed, single spaces."""
-    plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode("ascii")
+    """Lower case, accents and apostrophes removed, other punctuation as spaces.
+
+    Letters that do not decompose (ø, ß, ı and the like) are spelled out first,
+    so "Ødegaard" and "Odegaard", "O'Shea" and "OShea" agree.
+    """
+    spelled = APOSTROPHES.sub("", name.translate(LETTERS))
+    plain = unicodedata.normalize("NFKD", spelled).encode("ascii", "ignore").decode("ascii")
     return re.sub(r"[^a-z]+", " ", plain.lower()).strip()
 
 

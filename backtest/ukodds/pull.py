@@ -24,7 +24,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any
 
-from backtest.ukodds.client import ApiError, Client, KnownMissing
+from backtest.ukodds.client import ApiError, Client, KnownMissing, read
 
 LOG = logging.getLogger("backtest.ukodds.pull")
 
@@ -32,6 +32,8 @@ OFFSETS = (24.0, 3.0, 40 / 60)  # hours before kick-off: day before, before line
 MAX_LAG = {24.0: timedelta(hours=3), 3.0: timedelta(hours=1), 40 / 60: timedelta(minutes=20)}
 FULL_PACKAGE_COST = 2
 FAILURES_IN_A_ROW = 5
+LEAGUE = "English Premier League"
+MAX_PAGES = 50
 EVENT_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
 
@@ -121,3 +123,31 @@ def counts(hours: float, kick_off: datetime, captured: datetime) -> bool:
         raise ValueError("kick-off and capture times must carry a time zone")
     asked = kick_off - timedelta(hours=hours)
     return asked - MAX_LAG[hours] <= captured <= asked and captured < kick_off
+
+
+def _event(row: Mapping[str, Any]) -> Event:
+    kick_off = datetime.fromisoformat(str(row["kickoff_utc"]).replace("Z", "+00:00"))
+    return Event(str(row["event_id"]), kick_off)
+
+
+def events(api: Client, start: str, end: str, league: str = LEAGUE) -> list[Event]:
+    """Every event in one league between two dates, inclusive, read page by page.
+
+    The API's league filter matches a substring, so the exact name is checked here.
+    Listing events costs nothing at the vendor; the client still counts each page.
+    """
+    found: list[Event] = []
+    for page in range(1, MAX_PAGES + 1):
+        params = {
+            "from": start,
+            "to": end,
+            "league": league,
+            "tz": "UTC",
+            "per_page": 200,
+            "page": page,
+        }
+        body = read(api.get("/v1/football/events", params))
+        found += [_event(row) for row in body["events"] if row.get("league_name") == league]
+        if page >= int(body["meta"]["total_pages"]):
+            return sorted(found, key=lambda event: (event.kick_off, event.event_id))
+    raise ApiError(f"more than {MAX_PAGES} pages of events; narrow the dates")

@@ -78,6 +78,22 @@ def test_normalise_strips_accents_case_and_punctuation() -> None:
     assert join.normalise("Mahdi Nicoll-Jazuli") == "mahdi nicoll jazuli"
 
 
+@pytest.mark.parametrize(
+    ("raw", "plain"),
+    [
+        ("Ødegaard", "odegaard"),
+        ("Christian Nørgaard", "christian norgaard"),
+        ("Pascal Groß", "pascal gross"),
+        ("F.Kadıoğlu", "f kadioglu"),
+        ("O'Shea", "oshea"),
+        ("Dara OShea", "dara oshea"),
+        ("Luke O’Nien", "luke onien"),
+    ],
+)
+def test_normalise_spells_letters_and_apostrophes_the_way_other_feeds_do(raw, plain) -> None:
+    assert join.normalise(raw) == plain
+
+
 def test_match_teams_reads_both_codes_from_the_match_id() -> None:
     assert join.match_teams("brighton-hove-albion-v-newcastle-united.1y35i8v") == (36, 4)
 
